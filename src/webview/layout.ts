@@ -70,8 +70,13 @@ function basename(p: string | undefined): string {
   return parts[parts.length - 1] || p;
 }
 
+/**
+ * Looping animations pinned to the document clock: renderTabBar re-inserts tab nodes,
+ * which would otherwise restart them (blinks drift apart, the progress spinner jumps back).
+ */
+const SYNCED_ANIMATIONS = new Set(['tab-attention-glow', 'icon-swap-in', 'icon-swap-out', 'bell-blink', 'ring-spin']);
+
 /** Tabs, split tree, focus and all pane-level actions. */
-const BLINK_ANIMATIONS = new Set(['tab-attention-glow', 'icon-swap-in', 'icon-swap-out', 'bell-blink']);
 
 export class Layout implements PaneHost {
   readonly tabs: Tab[] = [];
@@ -1313,10 +1318,10 @@ export class Layout implements PaneHost {
     return best;
   }
 
-  /** Aligns every attention blink (tab glow, tab and pane title icons) on the same clock. */
+  /** Aligns attention blinks and the tab progress spinner on the same clock. */
   private syncBlink(): void {
     for (const a of document.getAnimations()) {
-      if (a instanceof CSSAnimation && BLINK_ANIMATIONS.has(a.animationName)) {
+      if (a instanceof CSSAnimation && SYNCED_ANIMATIONS.has(a.animationName)) {
         a.startTime = 0;
       }
     }
