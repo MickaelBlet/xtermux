@@ -1,0 +1,717 @@
+/* Bundled symbol fallbacks (see BUNDLED_FONTS in src/shared/format.ts). */
+@font-face { font-family: "Symbols Nerd Font Mono"; src: url("fonts/SymbolsNerdFontMono-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Twemoji Mozilla"; src: url("fonts/TwemojiMozilla.ttf") format("truetype"); }
+@font-face { font-family: "Noto Sans Symbols 2"; src: url("fonts/NotoSansSymbols2-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Noto Sans Symbols"; src: url("fonts/NotoSansSymbols-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Noto Sans Math"; src: url("fonts/NotoSansMath-Regular.ttf") format("truetype"); }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--xtermux-bg, var(--vscode-editor-background));
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+
+#app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+body.tabs-horizontal #app { flex-direction: column; }
+body.tabs-vertical #app { flex-direction: row; }
+
+/* ---------------------------------------------------------------- tab bar */
+
+#tabbar {
+  display: flex;
+  flex: 0 0 auto;
+  background: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-sideBar-background));
+  user-select: none;
+  font-family: var(--tx-tab-font, var(--vscode-font-family));
+  font-size: var(--tx-tab-font-size, var(--vscode-font-size));
+}
+
+body.tabs-horizontal #tabbar {
+  flex-direction: row;
+  height: var(--tx-tab-h, 30px);
+  border-bottom: 1px solid var(--vscode-editorGroupHeader-tabsBorder, transparent);
+}
+
+body.tabs-vertical #tabbar {
+  position: relative;
+  flex-direction: column;
+  width: var(--tab-sidebar-width, 180px);
+  border-right: 1px solid var(--vscode-sideBar-border, var(--vscode-panel-border, transparent));
+  background: var(--vscode-sideBar-background, var(--vscode-editorGroupHeader-tabsBackground));
+}
+
+#tabs {
+  display: flex;
+  flex: 1 1 auto;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+body.tabs-horizontal #tabs { flex-direction: row; }
+body.tabs-vertical #tabs { flex-direction: column; }
+
+#tabbar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 4px;
+}
+
+body.tabs-vertical #tabbar-actions {
+  order: -1;
+  justify-content: flex-end;
+  height: 30px;
+  border-bottom: 1px solid var(--vscode-sideBar-border, transparent);
+}
+
+#tabbar-actions button,
+#tabbar .tab-add button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
+  cursor: pointer;
+  font-size: 15px;
+  width: 24px;
+  height: 22px;
+  border-radius: 4px;
+  padding: 0;
+}
+
+#tabbar-actions button:hover,
+#tabbar .tab-add button:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--vscode-tab-inactiveForeground);
+  background: var(--vscode-tab-inactiveBackground);
+  border-right: 1px solid var(--vscode-tab-border, transparent);
+}
+
+body.tabs-horizontal .tab {
+  height: 100%;
+  max-width: var(--tx-tab-max-w, 220px);
+  box-sizing: border-box;
+}
+
+body.tabs-vertical .tab {
+  height: var(--tx-tab-h, 26px);
+  flex: 0 0 auto;
+  border-right: none;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+}
+
+.tab:hover { background: var(--vscode-tab-hoverBackground, var(--vscode-list-hoverBackground)); }
+
+body.tabs-horizontal .tab.active {
+  color: var(--vscode-tab-activeForeground);
+  background: var(--vscode-tab-activeBackground);
+  box-shadow: inset 0 1px 0 var(--vscode-tab-activeBorderTop, var(--vscode-focusBorder));
+}
+
+body.tabs-vertical .tab.active {
+  color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  background: var(--vscode-list-activeSelectionBackground, var(--vscode-list-inactiveSelectionBackground));
+  border-left-color: var(--vscode-focusBorder);
+}
+
+.tab .label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; outline: none; }
+.tab .label[contenteditable="true"] {
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  outline: 1px solid var(--vscode-focusBorder);
+  text-overflow: clip;
+}
+.tab .count {
+  font-size: 10px;
+  opacity: 0.7;
+}
+.tab .count:empty { display: none; }
+.tab .close {
+  visibility: hidden;
+  width: 16px;
+  text-align: center;
+  border-radius: 3px;
+}
+.tab.active .close, .tab:hover .close { visibility: visible; }
+.tab .close:hover { background: var(--vscode-toolbar-hoverBackground); }
+
+/* ---------------------------------------------------------------- content */
+
+#content {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tab-root {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.tab-root.visible { display: flex; }
+.tab-root > * { flex: 1 1 auto; }
+
+.split {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.split.row { flex-direction: row; }
+.split.col { flex-direction: column; }
+
+.splitter {
+  flex: 0 0 var(--tx-splitter, 4px);
+  background: var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+  background-clip: content-box;
+  z-index: 1;
+}
+.split.row > .splitter { cursor: col-resize; padding: 0 1px; }
+.split.col > .splitter { cursor: row-resize; padding: 1px 0; }
+.splitter:hover { background-color: var(--vscode-sash-hoverBorder, var(--vscode-focusBorder)); }
+
+body.dragging { user-select: none; }
+body.dragging.row { cursor: col-resize; }
+body.dragging.col { cursor: row-resize; }
+body.dragging .pane { pointer-events: none; }
+
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--tx-radius, 0);
+}
+
+.pane-term {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.pane, .pane .xterm .xterm-viewport { background-color: var(--xtermux-bg) !important; }
+
+/* Hide the native viewport scrollbar; xterm's own scrollable-element scrollbar remains. */
+.pane .xterm .xterm-viewport { scrollbar-width: none; }
+.pane .xterm .xterm-viewport::-webkit-scrollbar { display: none; }
+
+/* Padding on .xterm (not .pane): FitAddon subtracts it from the parent's content size. */
+.pane .xterm {
+  height: 100%;
+  padding: var(--tx-pad, 4px 0 0 6px);
+  box-sizing: border-box;
+}
+
+/* xterm sizes the vertical scrollbar to the canvas inside the padding; pull it up into the top padding. */
+.pane .xterm .xterm-scrollable-element > .scrollbar.vertical {
+  top: calc(-1 * var(--tx-pad-top, 4px)) !important;
+}
+
+.tab-root:not(.single) .pane::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: var(--tx-border-w, 1px) solid transparent;
+  border-radius: inherit;
+}
+
+.tab-root:not(.single) .pane.focused::after {
+  border-color: var(--vscode-focusBorder);
+}
+
+.tab-root:not(.single) .pane:not(.focused) .pane-term { opacity: var(--unfocused-opacity, 0.85); }
+
+/* ---------------------------------------------------------------- tabs: icons, colors, dnd */
+
+.tab { position: relative; }
+.tab .icon { font-size: 14px; opacity: 1; }
+.tab .description {
+  font-size: 0.9em;
+  opacity: 0.7;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.tab .description:empty, body.tabs-horizontal .tab .description { display: none; }
+body.tabs-horizontal .tab { border-bottom: 2px solid var(--tab-color, transparent); }
+body.tabs-vertical .tab:not(.active) { border-left-color: var(--tab-color, transparent); }
+.tab.dragged { opacity: 0.5; }
+
+/* `+` / profile buttons right after the last tab. */
+.tab-add {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0;
+  padding: 0 4px;
+}
+body.tabs-vertical .tab-add { height: var(--tx-tab-h, 26px); padding: 2px 6px; }
+body.tabs-vertical #tabbar .tab-add #btn-new { flex: 1 1 auto; width: auto; }
+
+/* Toolbar reorder. */
+#toolbar .dragged { opacity: 0.5; }
+#toolbar .drop-before { box-shadow: inset 2px 0 0 var(--vscode-focusBorder); }
+#toolbar .drop-after { box-shadow: inset -2px 0 0 var(--vscode-focusBorder); }
+#toolbar .toolbar-separator { padding: 0 2px; background-clip: content-box; cursor: grab; }
+body.tabs-horizontal .tab.drop-before { box-shadow: inset 2px 0 0 var(--vscode-focusBorder); }
+body.tabs-horizontal .tab.drop-after { box-shadow: inset -2px 0 0 var(--vscode-focusBorder); }
+body.tabs-vertical .tab.drop-before { box-shadow: inset 0 2px 0 var(--vscode-focusBorder); }
+body.tabs-vertical .tab.drop-after { box-shadow: inset 0 -2px 0 var(--vscode-focusBorder); }
+.tab.bell .icon::before { content: '\eaa2'; } /* codicon-bell */
+.tab .close.codicon { font-size: 14px; }
+
+#tabbar-actions button.codicon { font-size: 16px; }
+
+/* ---------------------------------------------------------------- command decorations */
+
+body.gutter .pane .xterm { padding-left: calc(var(--tx-pad-left, 6px) + 10px); }
+
+.cmd-deco {
+  margin-left: -13px;
+  box-sizing: border-box;
+  cursor: pointer;
+  pointer-events: all;
+  z-index: 6;
+}
+.cmd-deco.hidden { display: none; }
+.cmd-deco::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.cmd-deco.default::before { border: 1px solid var(--vscode-terminalCommandDecoration-defaultBackground, #808080); }
+.cmd-deco.success::before { background: var(--vscode-terminalCommandDecoration-successBackground, #1b81a8); }
+.cmd-deco.error::before { background: var(--vscode-terminalCommandDecoration-errorBackground, #f14c4c); }
+.cmd-deco:hover::before { transform: translateY(-50%) scale(1.3); }
+
+.nav-highlight {
+  box-sizing: border-box;
+  border: 1px solid var(--vscode-focusBorder);
+  pointer-events: none;
+  animation: nav-fade 1.5s ease-in forwards;
+}
+@keyframes nav-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------------------------------------------------------------- find widget */
+
+.find-widget {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-editorWidget-foreground);
+  border: 1px solid var(--vscode-editorWidget-border, transparent);
+  border-top: none;
+  box-shadow: 0 0 8px 2px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+}
+.find-widget input {
+  width: 180px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, transparent);
+  outline: none;
+  font: inherit;
+}
+.find-widget input:focus { border-color: var(--vscode-focusBorder); }
+.find-widget.no-results input { border-color: var(--vscode-inputValidation-errorBorder, #be1100); }
+.find-widget .toggle, .find-widget .btn {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+.find-widget .toggle:hover, .find-widget .btn:hover { background: var(--vscode-toolbar-hoverBackground); }
+.find-widget .toggle.checked {
+  color: var(--vscode-inputOption-activeForeground);
+  background: var(--vscode-inputOption-activeBackground);
+  border-color: var(--vscode-inputOption-activeBorder, transparent);
+}
+.find-widget .count { min-width: 70px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- context menu */
+
+.context-menu {
+  position: fixed;
+  z-index: 100;
+  min-width: 200px;
+  padding: 4px 0;
+  outline: none;
+  background: var(--vscode-menu-background);
+  color: var(--vscode-menu-foreground);
+  border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border, transparent));
+  border-radius: 5px;
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+  max-height: 80vh;
+  overflow-y: auto;
+  user-select: none;
+}
+.context-menu .item {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px 0 4px;
+  margin: 0 4px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.context-menu .item.selected {
+  background: var(--vscode-menu-selectionBackground);
+  color: var(--vscode-menu-selectionForeground);
+}
+.context-menu .item.disabled { opacity: 0.4; cursor: default; }
+.context-menu .icon { width: 22px; text-align: center; font-size: 14px; }
+.context-menu .label { flex: 1 1 auto; white-space: nowrap; }
+.context-menu .keybinding { padding-left: 24px; opacity: 0.8; font-size: 12px; white-space: nowrap; }
+.context-menu .separator {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--vscode-menu-separatorBackground, rgba(128, 128, 128, 0.35));
+}
+
+/* ---------------------------------------------------------------- link tooltip */
+
+.link-tooltip {
+  position: fixed;
+  z-index: 50;
+  padding: 2px 8px;
+  font-size: 12px;
+  pointer-events: none;
+  background: var(--vscode-editorHoverWidget-background);
+  color: var(--vscode-editorHoverWidget-foreground);
+  border: 1px solid var(--vscode-editorHoverWidget-border, transparent);
+  border-radius: 3px;
+}
+
+/* ---------------------------------------------------------------- toolbar */
+
+#toolbar { display: contents; }
+.toolbar-separator {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--vscode-menu-separatorBackground, rgba(128, 128, 128, 0.35));
+}
+
+/* ---------------------------------------------------------------- pane title bar */
+
+.pane-title {
+  display: none;
+  flex: 0 0 var(--tx-title-h, 22px);
+  box-sizing: border-box;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 8px;
+  font-size: 12px;
+  user-select: none;
+  cursor: grab;
+  color: var(--vscode-tab-inactiveForeground, var(--vscode-foreground));
+  background: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-sideBar-background));
+  border-bottom: 1px solid var(--vscode-editorGroupHeader-tabsBorder, var(--vscode-panel-border, transparent));
+}
+.pane.with-title .pane-title { display: flex; }
+.pane.focused .pane-title {
+  color: var(--vscode-tab-activeForeground, var(--vscode-foreground));
+  border-bottom-color: var(--vscode-focusBorder);
+}
+.pane-title .label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: none; }
+.pane-title .label[contenteditable="true"] {
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  outline: 1px solid var(--vscode-focusBorder);
+  cursor: text;
+}
+.pane-title .badges { display: flex; gap: 4px; opacity: 0.8; }
+.pane-title .actions { display: flex; gap: 2px; visibility: hidden; }
+.pane-title:hover .actions, .pane.focused .pane-title .actions { visibility: visible; }
+.pane-title .actions .codicon { padding: 2px; border-radius: 3px; cursor: pointer; }
+.pane-title .actions .codicon:hover { background: var(--vscode-toolbar-hoverBackground); }
+.tab-root.zoomed .pane-title .codicon-screen-full::before { content: '\eb4d'; } /* screen-normal */
+
+/* ---------------------------------------------------------------- pane states */
+
+.pane-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  z-index: 7;
+  pointer-events: none;
+  display: none;
+  background: var(--vscode-progressBar-background, var(--vscode-focusBorder));
+}
+.pane.with-title .pane-progress { top: var(--tx-title-h, 22px); }
+.pane-progress.state-1, .pane-progress.state-2, .pane-progress.state-4 { display: block; transition: width 0.2s; }
+.pane-progress.state-2 { background: var(--vscode-terminal-ansiRed, #f14c4c); }
+.pane-progress.state-4 { background: var(--vscode-terminal-ansiYellow, #cca700); }
+.pane-progress.state-3 { display: block; width: 30%; animation: progress-slide 1.4s linear infinite; }
+@keyframes progress-slide { from { left: -30%; } to { left: 100%; } }
+
+.pane.read-only .pane-term::before {
+  content: '\ea75'; /* codicon-lock */
+  font-family: codicon;
+  position: absolute;
+  top: 4px;
+  right: 18px;
+  z-index: 8;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.pane.read-only-flash .pane-term { animation: ro-flash 0.4s; }
+@keyframes ro-flash { 50% { filter: brightness(1.4); } }
+
+.tab-root.broadcast:not(.single) .pane::after,
+.tab-root.broadcast.single .pane::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: var(--tx-border-w, 1px) dashed var(--vscode-terminal-ansiYellow, #cca700) !important;
+}
+
+.pane.bell-pending::after { animation: bell-blink 1s step-end infinite; }
+.tab-root.single .pane.bell-pending::after { content: ''; position: absolute; inset: 0; pointer-events: none; border: var(--tx-border-w, 1px) solid transparent; }
+@keyframes bell-blink { 50% { border-color: var(--vscode-terminal-ansiYellow, #cca700); } }
+
+/* ---------------------------------------------------------------- tab states */
+
+.tab .icon-wrap { position: relative; display: inline-flex; }
+.tab .progress-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  pointer-events: none;
+  display: none;
+  -webkit-mask: radial-gradient(circle, transparent 55%, #000 57%);
+  mask: radial-gradient(circle, transparent 55%, #000 57%);
+}
+.tab .progress-ring.state-1, .tab .progress-ring.state-2, .tab .progress-ring.state-4 {
+  display: block;
+  background: conic-gradient(var(--ring-color, var(--vscode-progressBar-background, #0e70c0)) calc(var(--p) * 1%), transparent 0);
+}
+.tab .progress-ring.state-2 { --ring-color: var(--vscode-terminal-ansiRed, #f14c4c); }
+.tab .progress-ring.state-4 { --ring-color: var(--vscode-terminal-ansiYellow, #cca700); }
+.tab .progress-ring.state-3 {
+  display: block;
+  background: conic-gradient(var(--vscode-progressBar-background, #0e70c0) 25%, transparent 0);
+  animation: ring-spin 1s linear infinite;
+}
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.tab .status { width: 6px; height: 6px; border-radius: 50%; display: none; flex: 0 0 auto; }
+.tab.done-success .status { display: block; background: var(--vscode-terminalCommandDecoration-successBackground, #1b81a8); }
+.tab.done-error .status { display: block; background: var(--vscode-terminalCommandDecoration-errorBackground, #f14c4c); }
+.tab { isolation: isolate; }
+/* Warn-colored pulse behind a tab that needs attention, until it is seen. */
+.tab.attention::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--vscode-editorWarning-foreground, #cca700);
+  opacity: 0;
+  animation: tab-attention-glow 1s step-end infinite;
+}
+@keyframes tab-attention-glow { 50% { opacity: 0.25; } } /* in phase with icon-swap-in */
+/* Tab and pane title icons alternate with a bell while attention is pending. */
+.tab.attention .icon, .pane.attention .pane-title .icon { position: relative; }
+.tab.attention .icon::before, .pane.attention .pane-title .icon::before { animation: icon-swap-out 1s step-end infinite; }
+.tab.attention .icon::after, .pane.attention .pane-title .icon::after {
+  content: '\eaa2'; /* codicon-bell */
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  color: var(--vscode-editorWarning-foreground, #cca700);
+  opacity: 0;
+  animation: icon-swap-in 1s step-end infinite;
+}
+@keyframes icon-swap-out { 50% { opacity: 0; } }
+@keyframes icon-swap-in { 50% { opacity: 1; } }
+
+body.reduce-motion .tab.attention::after { animation: none; opacity: 0.18; }
+body.reduce-motion .tab.attention .icon::before, body.reduce-motion .pane.attention .pane-title .icon::before { animation: none; opacity: 0; }
+body.reduce-motion .tab.attention .icon::after, body.reduce-motion .pane.attention .pane-title .icon::after { animation: none; opacity: 1; }
+.tab.pane-drop { box-shadow: inset 0 0 0 1px var(--vscode-focusBorder); }
+#tabs.drop-target { box-shadow: inset 0 0 0 1px var(--vscode-focusBorder); }
+
+/* ---------------------------------------------------------------- pane drag & drop */
+
+body.dragging-pane .pane-term { pointer-events: none; }
+.drop-overlay {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  background: var(--vscode-editorGroup-dropBackground, rgba(83, 89, 93, 0.5));
+  transition: all 0.08s;
+}
+.drop-overlay[data-zone="center"] { inset: 0; }
+.drop-overlay[data-zone="left"] { top: 0; bottom: 0; left: 0; width: 50%; }
+.drop-overlay[data-zone="right"] { top: 0; bottom: 0; right: 0; width: 50%; }
+.drop-overlay[data-zone="up"] { left: 0; right: 0; top: 0; height: 50%; }
+.drop-overlay[data-zone="down"] { left: 0; right: 0; bottom: 0; height: 50%; }
+
+/* ---------------------------------------------------------------- tab switcher */
+
+.tab-switcher {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 110;
+  min-width: 320px;
+  max-width: 80vw;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--vscode-quickInput-background, var(--vscode-editorWidget-background));
+  color: var(--vscode-quickInput-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-widget-border, transparent);
+  border-radius: 6px;
+  box-shadow: 0 0 8px 2px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+  user-select: none;
+}
+.tab-switcher .item { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; border-radius: 3px; cursor: pointer; }
+.tab-switcher .item.selected {
+  background: var(--vscode-quickInputList-focusBackground, var(--vscode-list-activeSelectionBackground));
+  color: var(--vscode-quickInputList-focusForeground, var(--vscode-list-activeSelectionForeground));
+}
+.tab-switcher .label { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-switcher .description { flex: 0 0 auto; opacity: 0.7; font-size: 0.9em; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- mark mode, highlights, marks */
+
+.mark-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 18px;
+  z-index: 25;
+  padding: 2px 8px;
+  font-size: 11px;
+  pointer-events: none;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  border-radius: 3px;
+  opacity: 0.9;
+}
+.pane.mark-mode .pane-term { outline: 1px solid var(--vscode-terminal-ansiYellow, #cca700); outline-offset: -1px; }
+.block-selection { background: var(--vscode-terminal-selectionBackground, rgba(38, 79, 120, 0.7)); opacity: 0.6; pointer-events: none; }
+.sel-highlight {
+  pointer-events: none;
+  box-sizing: border-box;
+  background: var(--vscode-editor-selectionHighlightBackground, rgba(173, 214, 255, 0.15));
+  border: 1px solid var(--vscode-editor-selectionHighlightBorder, transparent);
+}
+.scroll-mark {
+  pointer-events: none;
+  box-shadow: inset 2px 0 0 var(--mark-color, #d18616);
+}
+body.gutter .scroll-mark { margin-left: -4px; }
+.pane.with-title .find-widget { top: var(--tx-title-h, 22px); }
+
+/* ---------------------------------------------------------------- vertical tab sidebar sash */
+
+#tab-sash { display: none; }
+body.tabs-vertical #tab-sash {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -3px;
+  width: 6px;
+  z-index: 15;
+  cursor: col-resize;
+}
+body.tabs-vertical #tab-sash:hover, body.resizing-tabs #tab-sash {
+  background: var(--vscode-sash-hoverBorder, var(--vscode-focusBorder));
+  background-clip: content-box;
+  padding: 0 2px;
+  box-sizing: border-box;
+}
+body.resizing-tabs { cursor: col-resize; user-select: none; }
+body.resizing-tabs .pane-term { pointer-events: none; }
+
+/* Zoomed pane: frame the whole tab so the mode is obvious. */
+.tab-root.zoomed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  border: 2px solid var(--vscode-focusBorder, #007fd4);
+}
+
+/* ---------------------------------------------------------------- vertical tabs: split panes */
+
+/* A split tab is listed as one row per pane (no tab row), like VS Code's terminal list. */
+/* Tree connector drawn with borders so it joins seamlessly across rows. */
+.tab-pane .tree { position: relative; align-self: stretch; flex: 0 0 auto; width: 1ch; margin-left: -4px; opacity: 0.6; }
+.tab-pane .tree::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid currentColor; }
+.tab-pane .tree::after { content: ''; position: absolute; left: 50%; right: -3px; top: 50%; border-top: 1px solid currentColor; }
+.tab-pane .tree-first::before { top: 50%; }
+.tab-pane .tree-last::before { bottom: 50%; }
+
+/* ---------------------------------------------------------------- tabs at the end (bottom / right) */
+
+body.tabs-horizontal.tabs-end #app { flex-direction: column-reverse; }
+body.tabs-vertical.tabs-end #app { flex-direction: row-reverse; }
+body.tabs-horizontal.tabs-end #tabbar {
+  border-bottom: none;
+  border-top: 1px solid var(--vscode-editorGroupHeader-tabsBorder, transparent);
+}
+body.tabs-horizontal.tabs-end .tab.active {
+  box-shadow: inset 0 -1px 0 var(--vscode-tab-activeBorderTop, var(--vscode-focusBorder));
+}
+body.tabs-horizontal.tabs-end .tab { border-bottom: none; border-top: 2px solid var(--tab-color, transparent); }
+body.tabs-vertical.tabs-end #tabbar {
+  border-right: none;
+  border-left: 1px solid var(--vscode-sideBar-border, var(--vscode-panel-border, transparent));
+}
+body.tabs-vertical.tabs-end .tab { border-left: none; border-right: 2px solid transparent; }
+body.tabs-vertical.tabs-end .tab.active { border-right-color: var(--vscode-focusBorder); }
+body.tabs-vertical.tabs-end .tab:not(.active) { border-right-color: var(--tab-color, transparent); }
+body.tabs-vertical.tabs-end #tab-sash { right: auto; left: -3px; }

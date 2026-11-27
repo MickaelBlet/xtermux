@@ -1,0 +1,2785 @@
+{
+  "name": "xtermux",
+  "displayName": "Xtermux",
+  "description": "VS Code-like terminal manager (tabs, splits, shell integration, links, find, session restore) in separate windows.",
+  "version": "0.1.0",
+  "publisher": "xtermux",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MickaelBlet/xtermux.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MickaelBlet/xtermux/issues"
+  },
+  "homepage": "https://github.com/MickaelBlet/xtermux#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onWebviewPanel:xtermux",
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "xtermux",
+          "title": "Xtermux",
+          "icon": "media/terminal.svg"
+        }
+      ]
+    },
+    "views": {
+      "xtermux": [
+        {
+          "icon": "media/terminal.svg",
+          "id": "xtermux.welcome",
+          "name": "Xtermux"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "xtermux.welcome",
+        "contents": "[Open in New Window](command:xtermux.open)\n[Open in Editor](command:xtermux.openHere)\n[Open Session...](command:xtermux.openSession)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "xtermux.open",
+        "title": "Open in New Window",
+        "category": "Xtermux",
+        "icon": "$(multiple-windows)"
+      },
+      {
+        "command": "xtermux.openHere",
+        "title": "Open in Editor",
+        "category": "Xtermux",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "xtermux.newWindow",
+        "title": "New Xtermux Window",
+        "category": "Xtermux",
+        "icon": "$(empty-window)"
+      },
+      {
+        "command": "xtermux.toggleTabOrientation",
+        "title": "Toggle Tab Orientation (Horizontal/Vertical)",
+        "category": "Xtermux",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "xtermux.moveTabToNewWindow",
+        "title": "Move Tab to New Window",
+        "category": "Xtermux",
+        "icon": "$(multiple-windows)"
+      },
+      {
+        "command": "xtermux.moveTabToWindow",
+        "title": "Move Tab to Window...",
+        "category": "Xtermux",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "xtermux.searchTabs",
+        "title": "Search Tabs...",
+        "category": "Xtermux",
+        "icon": "$(search)"
+      },
+      {
+        "command": "xtermux.saveSessionAs",
+        "title": "Save Session As...",
+        "category": "Xtermux",
+        "icon": "$(save)"
+      },
+      {
+        "command": "xtermux.openSession",
+        "title": "Open Session...",
+        "category": "Xtermux",
+        "icon": "$(history)"
+      },
+      {
+        "command": "xtermux.newTab",
+        "title": "New Tab",
+        "category": "Xtermux",
+        "icon": "$(add)"
+      },
+      {
+        "command": "xtermux.newTabWithProfile",
+        "title": "New Tab with Profile...",
+        "category": "Xtermux",
+        "icon": "$(chevron-down)"
+      },
+      {
+        "command": "xtermux.duplicateTab",
+        "title": "Duplicate Tab",
+        "category": "Xtermux",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "xtermux.closeTab",
+        "title": "Close Tab",
+        "category": "Xtermux",
+        "icon": "$(close)"
+      },
+      {
+        "command": "xtermux.closeOtherTabs",
+        "title": "Close Other Tabs",
+        "category": "Xtermux",
+        "icon": "$(close-all)"
+      },
+      {
+        "command": "xtermux.closeTabsToRight",
+        "title": "Close Tabs to the Right",
+        "category": "Xtermux",
+        "icon": "$(close-all)"
+      },
+      {
+        "command": "xtermux.restoreClosedTab",
+        "title": "Restore Last Closed Tab",
+        "category": "Xtermux",
+        "icon": "$(history)"
+      },
+      {
+        "command": "xtermux.nextTab",
+        "title": "Next Tab",
+        "category": "Xtermux",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "xtermux.previousTab",
+        "title": "Previous Tab",
+        "category": "Xtermux",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "xtermux.tabSwitcher",
+        "title": "Switch Tab (Most Recently Used)",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.tabSwitcherReverse",
+        "title": "Switch Tab Backward (Most Recently Used)",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab1",
+        "title": "Focus Tab 1",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab2",
+        "title": "Focus Tab 2",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab3",
+        "title": "Focus Tab 3",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab4",
+        "title": "Focus Tab 4",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab5",
+        "title": "Focus Tab 5",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab6",
+        "title": "Focus Tab 6",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab7",
+        "title": "Focus Tab 7",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab8",
+        "title": "Focus Tab 8",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusTab9",
+        "title": "Focus Tab 9",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusLastTab",
+        "title": "Focus Last Tab",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.moveTabLeft",
+        "title": "Move Tab Left",
+        "category": "Xtermux",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "xtermux.moveTabRight",
+        "title": "Move Tab Right",
+        "category": "Xtermux",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "xtermux.renameTab",
+        "title": "Rename Tab...",
+        "category": "Xtermux",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "xtermux.changeTabColor",
+        "title": "Change Tab Color...",
+        "category": "Xtermux",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "xtermux.changeTabIcon",
+        "title": "Change Tab Icon...",
+        "category": "Xtermux",
+        "icon": "$(symbol-misc)"
+      },
+      {
+        "command": "xtermux.toggleBroadcastInput",
+        "title": "Toggle Broadcast Input to All Panes of the Tab",
+        "category": "Xtermux",
+        "icon": "$(broadcast)"
+      },
+      {
+        "command": "xtermux.splitRight",
+        "title": "Split Right",
+        "category": "Xtermux",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "xtermux.splitDown",
+        "title": "Split Down",
+        "category": "Xtermux",
+        "icon": "$(split-vertical)"
+      },
+      {
+        "command": "xtermux.duplicatePane",
+        "title": "Duplicate Pane",
+        "category": "Xtermux",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "xtermux.closePane",
+        "title": "Kill Terminal (Close Pane)",
+        "category": "Xtermux",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "xtermux.closeOtherPanes",
+        "title": "Close Other Panes",
+        "category": "Xtermux",
+        "icon": "$(close-all)"
+      },
+      {
+        "command": "xtermux.focusLeft",
+        "title": "Focus Pane Left",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusRight",
+        "title": "Focus Pane Right",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusUp",
+        "title": "Focus Pane Above",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusDown",
+        "title": "Focus Pane Below",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusNextPane",
+        "title": "Focus Next Pane",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusPreviousPane",
+        "title": "Focus Previous Pane",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.focusLastPane",
+        "title": "Focus Most Recently Used Pane",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.resizePaneLeft",
+        "title": "Resize Pane Left",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.resizePaneRight",
+        "title": "Resize Pane Right",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.resizePaneUp",
+        "title": "Resize Pane Up",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.resizePaneDown",
+        "title": "Resize Pane Down",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.swapPaneLeft",
+        "title": "Swap Pane Left",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.swapPaneRight",
+        "title": "Swap Pane Right",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.swapPaneUp",
+        "title": "Swap Pane Up",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.swapPaneDown",
+        "title": "Swap Pane Down",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.toggleZoom",
+        "title": "Toggle Pane Zoom",
+        "category": "Xtermux",
+        "icon": "$(screen-full)"
+      },
+      {
+        "command": "xtermux.toggleSplitOrientation",
+        "title": "Toggle Split Orientation",
+        "category": "Xtermux",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "xtermux.movePaneToNewTab",
+        "title": "Move Pane to New Tab",
+        "category": "Xtermux",
+        "icon": "$(empty-window)"
+      },
+      {
+        "command": "xtermux.movePaneToTab",
+        "title": "Move Pane to Tab...",
+        "category": "Xtermux",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "xtermux.renamePane",
+        "title": "Rename Pane...",
+        "category": "Xtermux",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "xtermux.toggleReadOnly",
+        "title": "Toggle Read-Only",
+        "category": "Xtermux",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "xtermux.togglePaneTitleBar",
+        "title": "Toggle Pane Title Bar",
+        "category": "Xtermux",
+        "icon": "$(window)"
+      },
+      {
+        "command": "xtermux.copy",
+        "title": "Copy",
+        "category": "Xtermux",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "xtermux.paste",
+        "title": "Paste",
+        "category": "Xtermux",
+        "icon": "$(clippy)"
+      },
+      {
+        "command": "xtermux.selectAll",
+        "title": "Select All",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.copyAsHtml",
+        "title": "Copy as HTML",
+        "category": "Xtermux",
+        "icon": "$(code)"
+      },
+      {
+        "command": "xtermux.copyAsAnsi",
+        "title": "Copy as ANSI",
+        "category": "Xtermux",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "xtermux.copyAsSingleLine",
+        "title": "Copy as Single Line",
+        "category": "Xtermux",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "xtermux.exportBuffer",
+        "title": "Export Buffer to File...",
+        "category": "Xtermux",
+        "icon": "$(save)"
+      },
+      {
+        "command": "xtermux.clear",
+        "title": "Clear Terminal",
+        "category": "Xtermux",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "xtermux.markMode",
+        "title": "Toggle Mark Mode (Keyboard Selection)",
+        "category": "Xtermux",
+        "icon": "$(whitespace)"
+      },
+      {
+        "command": "xtermux.searchWeb",
+        "title": "Search the Web for Selection",
+        "category": "Xtermux",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "xtermux.sendInput",
+        "title": "Send Input",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.find",
+        "title": "Find",
+        "category": "Xtermux",
+        "icon": "$(search)"
+      },
+      {
+        "command": "xtermux.findNext",
+        "title": "Find Next",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.findPrevious",
+        "title": "Find Previous",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.scrollToPreviousCommand",
+        "title": "Scroll to Previous Command",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.scrollToNextCommand",
+        "title": "Scroll to Next Command",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.selectToPreviousCommand",
+        "title": "Select to Previous Command",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.selectToNextCommand",
+        "title": "Select to Next Command",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.scrollToTop",
+        "title": "Scroll to Top",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.scrollToBottom",
+        "title": "Scroll to Bottom",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.scrollLineUp",
+        "title": "Scroll Up (Line)",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.scrollLineDown",
+        "title": "Scroll Down (Line)",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.scrollPageUp",
+        "title": "Scroll Up (Page)",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.scrollPageDown",
+        "title": "Scroll Down (Page)",
+        "category": "Xtermux"
+      },
+      {
+        "command": "xtermux.addMark",
+        "title": "Add Scroll Mark",
+        "category": "Xtermux",
+        "icon": "$(bookmark)"
+      },
+      {
+        "command": "xtermux.scrollToPreviousMark",
+        "title": "Scroll to Previous Mark",
+        "category": "Xtermux",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "xtermux.scrollToNextMark",
+        "title": "Scroll to Next Mark",
+        "category": "Xtermux",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "xtermux.clearMarks",
+        "title": "Clear Scroll Marks",
+        "category": "Xtermux",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "xtermux.runRecentCommand",
+        "title": "Run Recent Command...",
+        "category": "Xtermux",
+        "icon": "$(history)"
+      },
+      {
+        "command": "xtermux.goToRecentDirectory",
+        "title": "Go to Recent Directory...",
+        "category": "Xtermux",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "xtermux.runAction",
+        "title": "Run Action...",
+        "category": "Xtermux",
+        "icon": "$(play)"
+      },
+      {
+        "command": "xtermux.openSettingsMenu",
+        "title": "Settings Menu",
+        "category": "Xtermux",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "xtermux.openSettings",
+        "title": "Open Settings",
+        "category": "Xtermux",
+        "icon": "$(settings)"
+      },
+      {
+        "command": "xtermux.customizeToolbar",
+        "title": "Customize Toolbar...",
+        "category": "Xtermux",
+        "icon": "$(gear)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "xtermux.open",
+          "when": "view == xtermux.welcome",
+          "group": "navigation@1"
+        },
+        {
+          "command": "xtermux.newWindow",
+          "when": "view == xtermux.welcome",
+          "group": "navigation@2"
+        },
+        {
+          "command": "xtermux.openSession",
+          "when": "view == xtermux.welcome",
+          "group": "navigation@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Xtermux",
+      "properties": {
+        "xtermux.tabOrientation": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal",
+          "description": "Tab bar orientation: horizontal (top/bottom) or vertical (left/right), see `#xtermux.tabPosition#`."
+        },
+        "xtermux.tabPosition": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ],
+          "enumDescriptions": [
+            "Top (horizontal tabs) or left (vertical tabs).",
+            "Bottom (horizontal tabs) or right (vertical tabs)."
+          ],
+          "default": "start",
+          "markdownDescription": "Tab bar side: `start` (top / left) or `end` (bottom / right)."
+        },
+        "xtermux.tabSidebarWidth": {
+          "type": "number",
+          "default": 180,
+          "minimum": 80,
+          "maximum": 600,
+          "description": "Width in pixels of the vertical tab sidebar (drag its edge to resize, double-click to fit the titles)."
+        },
+        "xtermux.fontFamily": {
+          "type": "string",
+          "default": "",
+          "description": "Font family. Empty: terminal.integrated.fontFamily, then editor.fontFamily."
+        },
+        "xtermux.fontSize": {
+          "type": "number",
+          "default": 0,
+          "description": "Font size. 0: terminal.integrated.fontSize, then editor.fontSize."
+        },
+        "xtermux.openLinksIn": {
+          "type": "string",
+          "enum": [
+            "mainWindow",
+            "beside"
+          ],
+          "enumDescriptions": [
+            "Open files in an editor group outside the Xtermux panel (main window).",
+            "Open files beside the Xtermux panel."
+          ],
+          "default": "mainWindow",
+          "description": "Where Ctrl+click on a file link opens the file."
+        },
+        "xtermux.restoreSession": {
+          "type": "boolean",
+          "default": true,
+          "description": "Restore tabs, splits, titles, colors and directories when VS Code reopens a Xtermux window (shells are relaunched)."
+        },
+        "xtermux.reviveCommands": {
+          "type": "object",
+          "default": {
+            "claude": "claude --continue"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "markdownDescription": "Commands run in a restored pane whose foreground process was the key (process name, case-insensitive, `.exe` ignored) when it was saved. Applies to session restore and `Restore Last Closed Tab`. Set a value to `\"\"` to disable it."
+        },
+        "xtermux.paneTitleBar": {
+          "type": "string",
+          "enum": [
+            "never",
+            "multiple",
+            "always"
+          ],
+          "enumDescriptions": [
+            "No pane title bar.",
+            "Show it when a tab has several panes.",
+            "Always show it."
+          ],
+          "default": "never",
+          "description": "Pane title bar (title, zoom / close buttons; drag it to move the pane). Override it per pane with 'Xtermux: Toggle Pane Title Bar'."
+        },
+        "xtermux.unfocusedPaneOpacity": {
+          "type": "number",
+          "default": 0.85,
+          "minimum": 0.2,
+          "maximum": 1,
+          "description": "Opacity of unfocused panes in split tabs (1 disables dimming)."
+        },
+        "xtermux.terminalPadding": {
+          "type": "object",
+          "properties": {
+            "top": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "right": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "bottom": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "left": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "top": 4,
+            "right": 0,
+            "bottom": 0,
+            "left": 6
+          },
+          "markdownDescription": "Padding in pixels around the terminal text (the command decoration gutter adds 10 px on the left)."
+        },
+        "xtermux.splitterSize": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Width in pixels of the splitter between panes."
+        },
+        "xtermux.paneBorderWidth": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Width in pixels of the focused pane, broadcast and bell borders."
+        },
+        "xtermux.paneBorderRadius": {
+          "type": "number",
+          "default": 6,
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Corner radius in pixels of panes."
+        },
+        "xtermux.tabHeight": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 80,
+          "description": "Height in pixels of tabs. 0: 30 for horizontal tabs, 26 for vertical tabs."
+        },
+        "xtermux.tabMaxWidth": {
+          "type": "number",
+          "default": 220,
+          "minimum": 60,
+          "maximum": 1000,
+          "description": "Maximum width in pixels of horizontal tabs."
+        },
+        "xtermux.tabFontFamily": {
+          "type": "string",
+          "default": "",
+          "description": "Font family of the tab bar. Empty: VS Code UI font."
+        },
+        "xtermux.tabFontSize": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 40,
+          "description": "Font size in pixels of the tab bar. 0: VS Code UI font size."
+        },
+        "xtermux.paneTitleBarHeight": {
+          "type": "number",
+          "default": 22,
+          "minimum": 14,
+          "maximum": 60,
+          "description": "Height in pixels of the pane title bar."
+        },
+        "xtermux.colorCustomizations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "format": "color-hex"
+          },
+          "default": {},
+          "markdownDescription": "Overrides theme colors inside Xtermux only, with the same ids as `#workbench.colorCustomizations#` (e.g. `terminal.background`, `terminal.foreground`, `terminal.ansiRed`, `terminalCursor.foreground`, `terminal.selectionBackground`, `tab.activeBackground`, `focusBorder`, `panel.border`). Unset colors follow the VS Code theme."
+        },
+        "xtermux.customCss": {
+          "type": "string",
+          "default": "",
+          "editPresentation": "multilineText",
+          "markdownDescription": "Extra CSS applied to Xtermux windows, after the built-in styles (e.g. `.tab.active { font-weight: bold; }`)."
+        },
+        "xtermux.reduceMotion": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Follow the OS reduced-motion preference.",
+            "Always reduce motion (static tab attention highlight).",
+            "Always animate, even when the OS asks for reduced motion."
+          ],
+          "default": "auto",
+          "description": "Reduce animations such as the blinking tab attention highlight."
+        },
+        "xtermux.notifications": {
+          "type": "string",
+          "enum": [
+            "off",
+            "unfocused",
+            "always"
+          ],
+          "enumDescriptions": [
+            "Ignore OSC 9 / OSC 777 notifications.",
+            "Show them when the pane is not visible or the window is unfocused.",
+            "Always show them."
+          ],
+          "default": "unfocused",
+          "description": "Desktop notifications requested by programs (OSC 9, OSC 777) and finished commands."
+        },
+        "xtermux.notifyCommandFinished": {
+          "type": "number",
+          "default": 10,
+          "minimum": 0,
+          "description": "Notify when a shell-integrated command running at least this many seconds finishes unseen (0 disables)."
+        },
+        "xtermux.pasteFilters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "trimTrailingNewline",
+              "smartQuotes",
+              "tabsToSpaces",
+              "stripControl",
+              "nbsp"
+            ],
+            "enumDescriptions": [
+              "Remove trailing newlines (no accidental execution).",
+              "Convert typographic quotes to ASCII quotes.",
+              "Replace tabs with 4 spaces (avoids shell completion).",
+              "Strip escape sequences and control characters.",
+              "Replace non-breaking spaces with spaces."
+            ]
+          },
+          "default": [],
+          "uniqueItems": true,
+          "description": "Filters applied to pasted text."
+        },
+        "xtermux.highlightSelection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight every other occurrence of a single-line selection."
+        },
+        "xtermux.searchWebUrl": {
+          "type": "string",
+          "default": "https://www.google.com/search?q=%s",
+          "description": "URL used by \"Search the Web\"; %s is replaced with the selection."
+        },
+        "xtermux.toolbar": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "openHere",
+                  "newWindow",
+                  "toggleTabOrientation",
+                  "moveTabToNewWindow",
+                  "moveTabToWindow",
+                  "searchTabs",
+                  "saveSessionAs",
+                  "openSession",
+                  "newTab",
+                  "newTabWithProfile",
+                  "duplicateTab",
+                  "closeTab",
+                  "closeOtherTabs",
+                  "closeTabsToRight",
+                  "restoreClosedTab",
+                  "nextTab",
+                  "previousTab",
+                  "moveTabLeft",
+                  "moveTabRight",
+                  "renameTab",
+                  "changeTabColor",
+                  "changeTabIcon",
+                  "toggleBroadcastInput",
+                  "splitRight",
+                  "splitDown",
+                  "duplicatePane",
+                  "closePane",
+                  "closeOtherPanes",
+                  "toggleZoom",
+                  "toggleSplitOrientation",
+                  "movePaneToNewTab",
+                  "movePaneToTab",
+                  "renamePane",
+                  "toggleReadOnly",
+                  "togglePaneTitleBar",
+                  "paste",
+                  "copyAsHtml",
+                  "copyAsAnsi",
+                  "copyAsSingleLine",
+                  "exportBuffer",
+                  "clear",
+                  "markMode",
+                  "searchWeb",
+                  "find",
+                  "addMark",
+                  "clearMarks",
+                  "runRecentCommand",
+                  "goToRecentDirectory",
+                  "runAction",
+                  "openSettingsMenu",
+                  "openSettings",
+                  "separator"
+                ],
+                "enumDescriptions": [
+                  "Open in New Window",
+                  "Open in Editor",
+                  "New Xtermux Window",
+                  "Toggle Tab Orientation (Horizontal/Vertical)",
+                  "Move Tab to New Window",
+                  "Move Tab to Window...",
+                  "Search Tabs...",
+                  "Save Session As...",
+                  "Open Session...",
+                  "New Tab",
+                  "New Tab with Profile...",
+                  "Duplicate Tab",
+                  "Close Tab",
+                  "Close Other Tabs",
+                  "Close Tabs to the Right",
+                  "Restore Last Closed Tab",
+                  "Next Tab",
+                  "Previous Tab",
+                  "Move Tab Left",
+                  "Move Tab Right",
+                  "Rename Tab...",
+                  "Change Tab Color...",
+                  "Change Tab Icon...",
+                  "Toggle Broadcast Input to All Panes of the Tab",
+                  "Split Right",
+                  "Split Down",
+                  "Duplicate Pane",
+                  "Kill Terminal (Close Pane)",
+                  "Close Other Panes",
+                  "Toggle Pane Zoom",
+                  "Toggle Split Orientation",
+                  "Move Pane to New Tab",
+                  "Move Pane to Tab...",
+                  "Rename Pane...",
+                  "Toggle Read-Only",
+                  "Toggle Pane Title Bar",
+                  "Paste",
+                  "Copy as HTML",
+                  "Copy as ANSI",
+                  "Copy as Single Line",
+                  "Export Buffer to File...",
+                  "Clear Terminal",
+                  "Toggle Mark Mode (Keyboard Selection)",
+                  "Search the Web for Selection",
+                  "Find",
+                  "Add Scroll Mark",
+                  "Clear Scroll Marks",
+                  "Run Recent Command...",
+                  "Go to Recent Directory...",
+                  "Run Action...",
+                  "Settings Menu",
+                  "Open Settings",
+                  "Separator"
+                ]
+              },
+              {
+                "type": "string",
+                "description": "Custom action id."
+              }
+            ]
+          },
+          "default": [
+            "toggleZoom",
+            "splitDown",
+            "splitRight",
+            "openSession",
+            "toggleTabOrientation"
+          ],
+          "markdownDescription": "Tab bar buttons: action ids (the `xtermux.*` command without prefix, e.g. `duplicatePane`, `toggleZoom`), custom action ids (or names) from `#xtermux.actions#`, or `\"separator\"`. Drag the buttons to reorder, right-click them to customize."
+        },
+        "xtermux.actions": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Custom actions, run with `Xtermux: Run Action...` (`\"args\": { \"id\": \"...\" }` in keybindings.json) or from the toolbar. Each one has a `name` (also its id unless `id` is set) and one of: `text` (sent to the terminal, end with `\\r` to run it), `action` (+ `args`: a Xtermux action id or another custom action) or `actions` (steps: an action id, `{ text }` or `{ action, args }`).",
+          "items": {
+            "type": "object",
+            "anyOf": [
+              {
+                "required": [
+                  "name"
+                ]
+              },
+              {
+                "required": [
+                  "id"
+                ]
+              }
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string",
+                "description": "Defaults to name."
+              },
+              "icon": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "account",
+                      "activate-breakpoints",
+                      "add",
+                      "add-compact",
+                      "add-small",
+                      "agent",
+                      "agent-compact",
+                      "alert",
+                      "archive",
+                      "array",
+                      "arrow-both",
+                      "arrow-circle-down",
+                      "arrow-circle-left",
+                      "arrow-circle-right",
+                      "arrow-circle-up",
+                      "arrow-down",
+                      "arrow-left",
+                      "arrow-right",
+                      "arrow-small-down",
+                      "arrow-small-left",
+                      "arrow-small-right",
+                      "arrow-small-up",
+                      "arrow-swap",
+                      "arrow-up",
+                      "ask",
+                      "ask-compact",
+                      "attach",
+                      "attach-compact",
+                      "azure",
+                      "azure-devops",
+                      "beaker",
+                      "beaker-compact",
+                      "beaker-stop",
+                      "bell",
+                      "bell-dot",
+                      "bell-slash",
+                      "bell-slash-dot",
+                      "blank",
+                      "bold",
+                      "book",
+                      "bookmark",
+                      "bracket",
+                      "bracket-dot",
+                      "bracket-error",
+                      "briefcase",
+                      "broadcast",
+                      "browser",
+                      "bug",
+                      "build",
+                      "calendar",
+                      "call-incoming",
+                      "call-outgoing",
+                      "case-sensitive",
+                      "chat-export",
+                      "chat-import",
+                      "chat-sparkle",
+                      "chat-sparkle-error",
+                      "chat-sparkle-warning",
+                      "check",
+                      "check-all",
+                      "check-compact",
+                      "checklist",
+                      "checklist-compact",
+                      "chevron-down",
+                      "chevron-down-compact",
+                      "chevron-left",
+                      "chevron-left-compact",
+                      "chevron-right",
+                      "chevron-right-compact",
+                      "chevron-up",
+                      "chevron-up-compact",
+                      "chip",
+                      "chrome-close",
+                      "chrome-maximize",
+                      "chrome-minimize",
+                      "chrome-restore",
+                      "circle",
+                      "circle-filled",
+                      "circle-filled-compact",
+                      "circle-large",
+                      "circle-large-filled",
+                      "circle-large-outline",
+                      "circle-outline",
+                      "circle-slash",
+                      "circle-slash-compact",
+                      "circle-small",
+                      "circle-small-filled",
+                      "circle-small-filled-compact",
+                      "circuit-board",
+                      "claude",
+                      "clear-all",
+                      "clippy",
+                      "clock",
+                      "clockface",
+                      "clone",
+                      "close",
+                      "close-all",
+                      "close-compact",
+                      "close-dirty",
+                      "cloud",
+                      "cloud-compact",
+                      "cloud-download",
+                      "cloud-small",
+                      "cloud-upload",
+                      "code",
+                      "code-oss",
+                      "code-review",
+                      "coffee",
+                      "collapse-all",
+                      "collapse-all-compact",
+                      "collection",
+                      "collection-small",
+                      "color-mode",
+                      "combine",
+                      "comment",
+                      "comment-add",
+                      "comment-compact",
+                      "comment-discussion",
+                      "comment-discussion-quote",
+                      "comment-discussion-sparkle",
+                      "comment-draft",
+                      "comment-unresolved",
+                      "comment-unresolved-compact",
+                      "compare-changes",
+                      "compass",
+                      "compass-active",
+                      "compass-dot",
+                      "console",
+                      "copilot",
+                      "copilot-blocked",
+                      "copilot-compact",
+                      "copilot-error",
+                      "copilot-in-progress",
+                      "copilot-large",
+                      "copilot-not-connected",
+                      "copilot-snooze",
+                      "copilot-success",
+                      "copilot-unavailable",
+                      "copilot-warning",
+                      "copilot-warning-large",
+                      "copy",
+                      "coverage",
+                      "credit-card",
+                      "cursor",
+                      "dash",
+                      "dashboard",
+                      "database",
+                      "debug",
+                      "debug-all",
+                      "debug-alt",
+                      "debug-alt-small",
+                      "debug-breakpoint",
+                      "debug-breakpoint-conditional",
+                      "debug-breakpoint-conditional-disabled",
+                      "debug-breakpoint-conditional-unverified",
+                      "debug-breakpoint-data",
+                      "debug-breakpoint-data-disabled",
+                      "debug-breakpoint-data-unverified",
+                      "debug-breakpoint-disabled",
+                      "debug-breakpoint-function",
+                      "debug-breakpoint-function-disabled",
+                      "debug-breakpoint-function-unverified",
+                      "debug-breakpoint-log",
+                      "debug-breakpoint-log-disabled",
+                      "debug-breakpoint-log-unverified",
+                      "debug-breakpoint-unsupported",
+                      "debug-breakpoint-unverified",
+                      "debug-connected",
+                      "debug-connected-compact",
+                      "debug-console",
+                      "debug-continue",
+                      "debug-continue-small",
+                      "debug-coverage",
+                      "debug-disconnect",
+                      "debug-disconnect-compact",
+                      "debug-hint",
+                      "debug-line-by-line",
+                      "debug-pause",
+                      "debug-rerun",
+                      "debug-restart",
+                      "debug-restart-frame",
+                      "debug-reverse-continue",
+                      "debug-stackframe",
+                      "debug-stackframe-active",
+                      "debug-stackframe-dot",
+                      "debug-stackframe-focused",
+                      "debug-start",
+                      "debug-step-back",
+                      "debug-step-into",
+                      "debug-step-out",
+                      "debug-step-over",
+                      "debug-stop",
+                      "desktop-download",
+                      "developer-tools",
+                      "device-camera",
+                      "device-camera-video",
+                      "device-desktop",
+                      "device-mobile",
+                      "diff",
+                      "diff-added",
+                      "diff-ignored",
+                      "diff-modified",
+                      "diff-multiple",
+                      "diff-removed",
+                      "diff-renamed",
+                      "diff-sidebyside",
+                      "diff-single",
+                      "discard",
+                      "download",
+                      "edit",
+                      "edit-code",
+                      "edit-compact",
+                      "edit-session",
+                      "edit-sparkle",
+                      "editor-layout",
+                      "ellipsis",
+                      "empty-window",
+                      "eraser",
+                      "error",
+                      "error-compact",
+                      "error-small",
+                      "exclude",
+                      "expand-all",
+                      "export",
+                      "extensions",
+                      "extensions-large",
+                      "eye",
+                      "eye-closed",
+                      "eye-unwatch",
+                      "eye-watch",
+                      "feedback",
+                      "file",
+                      "file-add",
+                      "file-binary",
+                      "file-code",
+                      "file-directory",
+                      "file-directory-create",
+                      "file-media",
+                      "file-media-compact",
+                      "file-pdf",
+                      "file-submodule",
+                      "file-symlink-directory",
+                      "file-symlink-file",
+                      "file-text",
+                      "file-zip",
+                      "files",
+                      "filter",
+                      "filter-filled",
+                      "fish1-happy",
+                      "fish1-neutral",
+                      "fish1-sad",
+                      "fish1-very-sad",
+                      "fish2-happy",
+                      "fish2-neutral",
+                      "fish2-sad",
+                      "fish2-very-sad",
+                      "fish3-happy",
+                      "fish3-neutral",
+                      "fish3-sad",
+                      "fish3-very-sad",
+                      "fish4-happy",
+                      "fish4-neutral",
+                      "fish4-sad",
+                      "fish4-very-sad",
+                      "flag",
+                      "flame",
+                      "fold",
+                      "fold-down",
+                      "fold-horizontal",
+                      "fold-horizontal-filled",
+                      "fold-up",
+                      "fold-vertical",
+                      "fold-vertical-filled",
+                      "folder",
+                      "folder-active",
+                      "folder-compact",
+                      "folder-library",
+                      "folder-opened",
+                      "folder-opened-compact",
+                      "forward",
+                      "game",
+                      "gather",
+                      "gear",
+                      "gear-compact",
+                      "gift",
+                      "gist",
+                      "gist-fork",
+                      "gist-new",
+                      "gist-private",
+                      "gist-secret",
+                      "git-branch",
+                      "git-branch-changes",
+                      "git-branch-compact",
+                      "git-branch-conflicts",
+                      "git-branch-create",
+                      "git-branch-delete",
+                      "git-branch-staged-changes",
+                      "git-commit",
+                      "git-compare",
+                      "git-fetch",
+                      "git-fork-private",
+                      "git-merge",
+                      "git-pull-request",
+                      "git-pull-request-abandoned",
+                      "git-pull-request-assignee",
+                      "git-pull-request-closed",
+                      "git-pull-request-comment",
+                      "git-pull-request-create",
+                      "git-pull-request-done",
+                      "git-pull-request-draft",
+                      "git-pull-request-error",
+                      "git-pull-request-go-to-changes",
+                      "git-pull-request-label",
+                      "git-pull-request-milestone",
+                      "git-pull-request-new-changes",
+                      "git-pull-request-reviewer",
+                      "git-stash",
+                      "git-stash-apply",
+                      "git-stash-pop",
+                      "github",
+                      "github-action",
+                      "github-alt",
+                      "github-inverted",
+                      "github-project",
+                      "globe",
+                      "go-to-editing-session",
+                      "go-to-file",
+                      "go-to-search",
+                      "google-gemini",
+                      "grabber",
+                      "graph",
+                      "graph-left",
+                      "graph-line",
+                      "graph-scatter",
+                      "gripper",
+                      "group-by-ref-type",
+                      "heart",
+                      "heart-filled",
+                      "history",
+                      "home",
+                      "horizontal-rule",
+                      "hubot",
+                      "important",
+                      "important-compact",
+                      "inbox",
+                      "indent",
+                      "index-zero",
+                      "info",
+                      "insert",
+                      "inspect",
+                      "issue-closed",
+                      "issue-draft",
+                      "issue-opened",
+                      "issue-reopened",
+                      "issues",
+                      "italic",
+                      "jersey",
+                      "json",
+                      "kebab-horizontal",
+                      "kebab-vertical",
+                      "key",
+                      "keyboard",
+                      "keyboard-tab",
+                      "keyboard-tab-above",
+                      "keyboard-tab-below",
+                      "kimi",
+                      "law",
+                      "layers",
+                      "layers-active",
+                      "layers-dot",
+                      "layout",
+                      "layout-activitybar-left",
+                      "layout-activitybar-right",
+                      "layout-centered",
+                      "layout-menubar",
+                      "layout-panel",
+                      "layout-panel-center",
+                      "layout-panel-dock",
+                      "layout-panel-justify",
+                      "layout-panel-left",
+                      "layout-panel-off",
+                      "layout-panel-right",
+                      "layout-sidebar-left",
+                      "layout-sidebar-left-dock",
+                      "layout-sidebar-left-off",
+                      "layout-sidebar-right",
+                      "layout-sidebar-right-dock",
+                      "layout-sidebar-right-off",
+                      "layout-statusbar",
+                      "library",
+                      "library-compact",
+                      "light-bulb",
+                      "lightbulb",
+                      "lightbulb-autofix",
+                      "lightbulb-compact",
+                      "lightbulb-empty",
+                      "lightbulb-sparkle",
+                      "link",
+                      "link-external",
+                      "list-filter",
+                      "list-flat",
+                      "list-ordered",
+                      "list-selection",
+                      "list-tree",
+                      "list-unordered",
+                      "live-share",
+                      "loading",
+                      "loading-compact",
+                      "location",
+                      "lock",
+                      "lock-small",
+                      "log-in",
+                      "log-out",
+                      "logo-github",
+                      "magnet",
+                      "mail",
+                      "mail-read",
+                      "mail-reply",
+                      "map",
+                      "map-filled",
+                      "map-horizontal",
+                      "map-horizontal-filled",
+                      "map-vertical",
+                      "map-vertical-filled",
+                      "mark-github",
+                      "markdown",
+                      "mcp",
+                      "megaphone",
+                      "mention",
+                      "menu",
+                      "merge",
+                      "merge-into",
+                      "mic",
+                      "mic-download",
+                      "mic-download-compact",
+                      "mic-filled",
+                      "microscope",
+                      "microsoft",
+                      "milestone",
+                      "mirror",
+                      "mirror-private",
+                      "mirror-public",
+                      "more",
+                      "mortar-board",
+                      "move",
+                      "multiple-windows",
+                      "music",
+                      "mute",
+                      "new-collection",
+                      "new-file",
+                      "new-folder",
+                      "new-session",
+                      "newline",
+                      "no-newline",
+                      "note",
+                      "notebook",
+                      "notebook-template",
+                      "octoface",
+                      "open-in-product",
+                      "open-in-window",
+                      "open-preview",
+                      "openai",
+                      "organization",
+                      "organization-filled",
+                      "organization-outline",
+                      "output",
+                      "package",
+                      "paintcan",
+                      "pass",
+                      "pass-compact",
+                      "pass-filled",
+                      "pass-filled-compact",
+                      "pencil",
+                      "percentage",
+                      "person",
+                      "person-add",
+                      "person-filled",
+                      "person-follow",
+                      "person-outline",
+                      "person-voice",
+                      "person-voice-compact",
+                      "person-voice-filled",
+                      "person-voice-filled-compact",
+                      "piano",
+                      "pie-chart",
+                      "pin",
+                      "pinned",
+                      "pinned-dirty",
+                      "play",
+                      "play-circle",
+                      "plug",
+                      "plus",
+                      "preserve-case",
+                      "preview",
+                      "primitive-dot",
+                      "primitive-square",
+                      "project",
+                      "project-compact",
+                      "pulse",
+                      "python",
+                      "question",
+                      "quote",
+                      "quotes",
+                      "radio-tower",
+                      "reactions",
+                      "record",
+                      "record-keys",
+                      "record-keys-compact",
+                      "record-small",
+                      "redo",
+                      "references",
+                      "refresh",
+                      "refresh-compact",
+                      "regex",
+                      "remote",
+                      "remote-compact",
+                      "remote-explorer",
+                      "remove",
+                      "remove-close",
+                      "remove-small",
+                      "rename",
+                      "repl",
+                      "replace",
+                      "replace-all",
+                      "reply",
+                      "repo",
+                      "repo-clone",
+                      "repo-compact",
+                      "repo-create",
+                      "repo-delete",
+                      "repo-fetch",
+                      "repo-force-push",
+                      "repo-forked",
+                      "repo-forked-compact",
+                      "repo-pinned",
+                      "repo-pull",
+                      "repo-push",
+                      "repo-selected",
+                      "repo-sync",
+                      "report",
+                      "request-changes",
+                      "right-panel-hide",
+                      "right-panel-show",
+                      "robot",
+                      "rocket",
+                      "rocket-compact",
+                      "root-folder",
+                      "root-folder-opened",
+                      "rss",
+                      "ruby",
+                      "run",
+                      "run-above",
+                      "run-all",
+                      "run-all-coverage",
+                      "run-below",
+                      "run-compact",
+                      "run-coverage",
+                      "run-errors",
+                      "run-with-deps",
+                      "save",
+                      "save-all",
+                      "save-as",
+                      "screen-cut",
+                      "screen-full",
+                      "screen-normal",
+                      "search",
+                      "search-compact",
+                      "search-fuzzy",
+                      "search-large",
+                      "search-save",
+                      "search-sparkle",
+                      "search-stop",
+                      "selection",
+                      "send",
+                      "send-to-remote-agent",
+                      "server",
+                      "server-environment",
+                      "server-process",
+                      "session-in-progress",
+                      "session-in-progress-compact",
+                      "settings",
+                      "settings-compact",
+                      "settings-gear",
+                      "share",
+                      "share-window",
+                      "shield",
+                      "shield-compact",
+                      "sign-in",
+                      "sign-out",
+                      "skip",
+                      "smiley",
+                      "snake",
+                      "sort-percentage",
+                      "sort-precedence",
+                      "source-control",
+                      "sparkle",
+                      "sparkle-compact",
+                      "sparkle-filled",
+                      "split-horizontal",
+                      "split-vertical",
+                      "squirrel",
+                      "star",
+                      "star-add",
+                      "star-delete",
+                      "star-empty",
+                      "star-full",
+                      "star-half",
+                      "stop",
+                      "stop-circle",
+                      "strikethrough",
+                      "surround-with",
+                      "symbol-array",
+                      "symbol-boolean",
+                      "symbol-class",
+                      "symbol-color",
+                      "symbol-color-compact",
+                      "symbol-constant",
+                      "symbol-constructor",
+                      "symbol-enum",
+                      "symbol-enum-member",
+                      "symbol-event",
+                      "symbol-field",
+                      "symbol-file",
+                      "symbol-folder",
+                      "symbol-function",
+                      "symbol-interface",
+                      "symbol-key",
+                      "symbol-keyword",
+                      "symbol-method",
+                      "symbol-method-arrow",
+                      "symbol-misc",
+                      "symbol-module",
+                      "symbol-namespace",
+                      "symbol-null",
+                      "symbol-number",
+                      "symbol-numeric",
+                      "symbol-object",
+                      "symbol-operator",
+                      "symbol-package",
+                      "symbol-parameter",
+                      "symbol-property",
+                      "symbol-reference",
+                      "symbol-ruler",
+                      "symbol-snippet",
+                      "symbol-string",
+                      "symbol-struct",
+                      "symbol-structure",
+                      "symbol-text",
+                      "symbol-type-parameter",
+                      "symbol-unit",
+                      "symbol-value",
+                      "symbol-variable",
+                      "sync",
+                      "sync-compact",
+                      "sync-ignored",
+                      "table",
+                      "tag",
+                      "tag-add",
+                      "tag-remove",
+                      "target",
+                      "tasklist",
+                      "telescope",
+                      "terminal",
+                      "terminal-bash",
+                      "terminal-cmd",
+                      "terminal-compact",
+                      "terminal-debian",
+                      "terminal-decoration-error",
+                      "terminal-decoration-incomplete",
+                      "terminal-decoration-mark",
+                      "terminal-decoration-success",
+                      "terminal-git-bash",
+                      "terminal-linux",
+                      "terminal-powershell",
+                      "terminal-secure",
+                      "terminal-tmux",
+                      "terminal-ubuntu",
+                      "text-size",
+                      "thinking",
+                      "three-bars",
+                      "thumbsdown",
+                      "thumbsdown-filled",
+                      "thumbsup",
+                      "thumbsup-filled",
+                      "tools",
+                      "trash",
+                      "trashcan",
+                      "triangle-down",
+                      "triangle-left",
+                      "triangle-right",
+                      "triangle-up",
+                      "twitter",
+                      "type-hierarchy",
+                      "type-hierarchy-sub",
+                      "type-hierarchy-super",
+                      "unarchive",
+                      "unfold",
+                      "ungroup-by-ref-type",
+                      "unlock",
+                      "unmute",
+                      "unpin",
+                      "unverified",
+                      "variable",
+                      "variable-group",
+                      "verified",
+                      "verified-filled",
+                      "versions",
+                      "vm",
+                      "vm-active",
+                      "vm-compact",
+                      "vm-connect",
+                      "vm-outline",
+                      "vm-pending",
+                      "vm-running",
+                      "vm-small",
+                      "voice-mode",
+                      "voice-mode-compact",
+                      "voice-mode-download",
+                      "voice-mode-download-compact",
+                      "vr",
+                      "vscode",
+                      "vscode-insiders",
+                      "vscode-insiders-outline",
+                      "vscode-outline",
+                      "wand",
+                      "warning",
+                      "warning-compact",
+                      "watch",
+                      "whitespace",
+                      "whole-word",
+                      "window",
+                      "window-active",
+                      "window-compact",
+                      "word-wrap",
+                      "workspace-trusted",
+                      "workspace-unknown",
+                      "workspace-untrusted",
+                      "worktree",
+                      "worktree-compact",
+                      "worktree-small",
+                      "wrench",
+                      "wrench-subaction",
+                      "x",
+                      "zap",
+                      "zoom-in",
+                      "zoom-out"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Codicon name."
+              },
+              "description": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string",
+                "description": "Text sent to the focused pane; end with \\r to run it."
+              },
+              "action": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "openHere",
+                      "newWindow",
+                      "toggleTabOrientation",
+                      "moveTabToNewWindow",
+                      "moveTabToWindow",
+                      "searchTabs",
+                      "saveSessionAs",
+                      "openSession",
+                      "newTab",
+                      "newTabWithProfile",
+                      "duplicateTab",
+                      "closeTab",
+                      "closeOtherTabs",
+                      "closeTabsToRight",
+                      "restoreClosedTab",
+                      "nextTab",
+                      "previousTab",
+                      "tabSwitcher",
+                      "tabSwitcherReverse",
+                      "focusTab1",
+                      "focusTab2",
+                      "focusTab3",
+                      "focusTab4",
+                      "focusTab5",
+                      "focusTab6",
+                      "focusTab7",
+                      "focusTab8",
+                      "focusTab9",
+                      "focusLastTab",
+                      "moveTabLeft",
+                      "moveTabRight",
+                      "renameTab",
+                      "changeTabColor",
+                      "changeTabIcon",
+                      "toggleBroadcastInput",
+                      "splitRight",
+                      "splitDown",
+                      "duplicatePane",
+                      "closePane",
+                      "closeOtherPanes",
+                      "focusLeft",
+                      "focusRight",
+                      "focusUp",
+                      "focusDown",
+                      "focusNextPane",
+                      "focusPreviousPane",
+                      "focusLastPane",
+                      "resizePaneLeft",
+                      "resizePaneRight",
+                      "resizePaneUp",
+                      "resizePaneDown",
+                      "swapPaneLeft",
+                      "swapPaneRight",
+                      "swapPaneUp",
+                      "swapPaneDown",
+                      "toggleZoom",
+                      "toggleSplitOrientation",
+                      "movePaneToNewTab",
+                      "movePaneToTab",
+                      "renamePane",
+                      "toggleReadOnly",
+                      "togglePaneTitleBar",
+                      "copy",
+                      "paste",
+                      "selectAll",
+                      "copyAsHtml",
+                      "copyAsAnsi",
+                      "copyAsSingleLine",
+                      "exportBuffer",
+                      "clear",
+                      "markMode",
+                      "searchWeb",
+                      "sendInput",
+                      "find",
+                      "findNext",
+                      "findPrevious",
+                      "scrollToPreviousCommand",
+                      "scrollToNextCommand",
+                      "selectToPreviousCommand",
+                      "selectToNextCommand",
+                      "scrollToTop",
+                      "scrollToBottom",
+                      "scrollLineUp",
+                      "scrollLineDown",
+                      "scrollPageUp",
+                      "scrollPageDown",
+                      "addMark",
+                      "scrollToPreviousMark",
+                      "scrollToNextMark",
+                      "clearMarks",
+                      "runRecentCommand",
+                      "goToRecentDirectory",
+                      "runAction",
+                      "openSettingsMenu",
+                      "openSettings",
+                      "customizeToolbar"
+                    ],
+                    "enumDescriptions": [
+                      "Open in New Window",
+                      "Open in Editor",
+                      "New Xtermux Window",
+                      "Toggle Tab Orientation (Horizontal/Vertical)",
+                      "Move Tab to New Window",
+                      "Move Tab to Window...",
+                      "Search Tabs...",
+                      "Save Session As...",
+                      "Open Session...",
+                      "New Tab",
+                      "New Tab with Profile...",
+                      "Duplicate Tab",
+                      "Close Tab",
+                      "Close Other Tabs",
+                      "Close Tabs to the Right",
+                      "Restore Last Closed Tab",
+                      "Next Tab",
+                      "Previous Tab",
+                      "Switch Tab (Most Recently Used)",
+                      "Switch Tab Backward (Most Recently Used)",
+                      "Focus Tab 1",
+                      "Focus Tab 2",
+                      "Focus Tab 3",
+                      "Focus Tab 4",
+                      "Focus Tab 5",
+                      "Focus Tab 6",
+                      "Focus Tab 7",
+                      "Focus Tab 8",
+                      "Focus Tab 9",
+                      "Focus Last Tab",
+                      "Move Tab Left",
+                      "Move Tab Right",
+                      "Rename Tab...",
+                      "Change Tab Color...",
+                      "Change Tab Icon...",
+                      "Toggle Broadcast Input to All Panes of the Tab",
+                      "Split Right",
+                      "Split Down",
+                      "Duplicate Pane",
+                      "Kill Terminal (Close Pane)",
+                      "Close Other Panes",
+                      "Focus Pane Left",
+                      "Focus Pane Right",
+                      "Focus Pane Above",
+                      "Focus Pane Below",
+                      "Focus Next Pane",
+                      "Focus Previous Pane",
+                      "Focus Most Recently Used Pane",
+                      "Resize Pane Left",
+                      "Resize Pane Right",
+                      "Resize Pane Up",
+                      "Resize Pane Down",
+                      "Swap Pane Left",
+                      "Swap Pane Right",
+                      "Swap Pane Up",
+                      "Swap Pane Down",
+                      "Toggle Pane Zoom",
+                      "Toggle Split Orientation",
+                      "Move Pane to New Tab",
+                      "Move Pane to Tab...",
+                      "Rename Pane...",
+                      "Toggle Read-Only",
+                      "Toggle Pane Title Bar",
+                      "Copy",
+                      "Paste",
+                      "Select All",
+                      "Copy as HTML",
+                      "Copy as ANSI",
+                      "Copy as Single Line",
+                      "Export Buffer to File...",
+                      "Clear Terminal",
+                      "Toggle Mark Mode (Keyboard Selection)",
+                      "Search the Web for Selection",
+                      "Send Input",
+                      "Find",
+                      "Find Next",
+                      "Find Previous",
+                      "Scroll to Previous Command",
+                      "Scroll to Next Command",
+                      "Select to Previous Command",
+                      "Select to Next Command",
+                      "Scroll to Top",
+                      "Scroll to Bottom",
+                      "Scroll Up (Line)",
+                      "Scroll Down (Line)",
+                      "Scroll Up (Page)",
+                      "Scroll Down (Page)",
+                      "Add Scroll Mark",
+                      "Scroll to Previous Mark",
+                      "Scroll to Next Mark",
+                      "Clear Scroll Marks",
+                      "Run Recent Command...",
+                      "Go to Recent Directory...",
+                      "Run Action...",
+                      "Settings Menu",
+                      "Open Settings",
+                      "Customize Toolbar..."
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "description": "Custom action id."
+                  }
+                ],
+                "description": "Xtermux action id or custom action id."
+              },
+              "args": {},
+              "actions": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "openHere",
+                            "newWindow",
+                            "toggleTabOrientation",
+                            "moveTabToNewWindow",
+                            "moveTabToWindow",
+                            "searchTabs",
+                            "saveSessionAs",
+                            "openSession",
+                            "newTab",
+                            "newTabWithProfile",
+                            "duplicateTab",
+                            "closeTab",
+                            "closeOtherTabs",
+                            "closeTabsToRight",
+                            "restoreClosedTab",
+                            "nextTab",
+                            "previousTab",
+                            "tabSwitcher",
+                            "tabSwitcherReverse",
+                            "focusTab1",
+                            "focusTab2",
+                            "focusTab3",
+                            "focusTab4",
+                            "focusTab5",
+                            "focusTab6",
+                            "focusTab7",
+                            "focusTab8",
+                            "focusTab9",
+                            "focusLastTab",
+                            "moveTabLeft",
+                            "moveTabRight",
+                            "renameTab",
+                            "changeTabColor",
+                            "changeTabIcon",
+                            "toggleBroadcastInput",
+                            "splitRight",
+                            "splitDown",
+                            "duplicatePane",
+                            "closePane",
+                            "closeOtherPanes",
+                            "focusLeft",
+                            "focusRight",
+                            "focusUp",
+                            "focusDown",
+                            "focusNextPane",
+                            "focusPreviousPane",
+                            "focusLastPane",
+                            "resizePaneLeft",
+                            "resizePaneRight",
+                            "resizePaneUp",
+                            "resizePaneDown",
+                            "swapPaneLeft",
+                            "swapPaneRight",
+                            "swapPaneUp",
+                            "swapPaneDown",
+                            "toggleZoom",
+                            "toggleSplitOrientation",
+                            "movePaneToNewTab",
+                            "movePaneToTab",
+                            "renamePane",
+                            "toggleReadOnly",
+                            "togglePaneTitleBar",
+                            "copy",
+                            "paste",
+                            "selectAll",
+                            "copyAsHtml",
+                            "copyAsAnsi",
+                            "copyAsSingleLine",
+                            "exportBuffer",
+                            "clear",
+                            "markMode",
+                            "searchWeb",
+                            "sendInput",
+                            "find",
+                            "findNext",
+                            "findPrevious",
+                            "scrollToPreviousCommand",
+                            "scrollToNextCommand",
+                            "selectToPreviousCommand",
+                            "selectToNextCommand",
+                            "scrollToTop",
+                            "scrollToBottom",
+                            "scrollLineUp",
+                            "scrollLineDown",
+                            "scrollPageUp",
+                            "scrollPageDown",
+                            "addMark",
+                            "scrollToPreviousMark",
+                            "scrollToNextMark",
+                            "clearMarks",
+                            "runRecentCommand",
+                            "goToRecentDirectory",
+                            "runAction",
+                            "openSettingsMenu",
+                            "openSettings",
+                            "customizeToolbar"
+                          ],
+                          "enumDescriptions": [
+                            "Open in New Window",
+                            "Open in Editor",
+                            "New Xtermux Window",
+                            "Toggle Tab Orientation (Horizontal/Vertical)",
+                            "Move Tab to New Window",
+                            "Move Tab to Window...",
+                            "Search Tabs...",
+                            "Save Session As...",
+                            "Open Session...",
+                            "New Tab",
+                            "New Tab with Profile...",
+                            "Duplicate Tab",
+                            "Close Tab",
+                            "Close Other Tabs",
+                            "Close Tabs to the Right",
+                            "Restore Last Closed Tab",
+                            "Next Tab",
+                            "Previous Tab",
+                            "Switch Tab (Most Recently Used)",
+                            "Switch Tab Backward (Most Recently Used)",
+                            "Focus Tab 1",
+                            "Focus Tab 2",
+                            "Focus Tab 3",
+                            "Focus Tab 4",
+                            "Focus Tab 5",
+                            "Focus Tab 6",
+                            "Focus Tab 7",
+                            "Focus Tab 8",
+                            "Focus Tab 9",
+                            "Focus Last Tab",
+                            "Move Tab Left",
+                            "Move Tab Right",
+                            "Rename Tab...",
+                            "Change Tab Color...",
+                            "Change Tab Icon...",
+                            "Toggle Broadcast Input to All Panes of the Tab",
+                            "Split Right",
+                            "Split Down",
+                            "Duplicate Pane",
+                            "Kill Terminal (Close Pane)",
+                            "Close Other Panes",
+                            "Focus Pane Left",
+                            "Focus Pane Right",
+                            "Focus Pane Above",
+                            "Focus Pane Below",
+                            "Focus Next Pane",
+                            "Focus Previous Pane",
+                            "Focus Most Recently Used Pane",
+                            "Resize Pane Left",
+                            "Resize Pane Right",
+                            "Resize Pane Up",
+                            "Resize Pane Down",
+                            "Swap Pane Left",
+                            "Swap Pane Right",
+                            "Swap Pane Up",
+                            "Swap Pane Down",
+                            "Toggle Pane Zoom",
+                            "Toggle Split Orientation",
+                            "Move Pane to New Tab",
+                            "Move Pane to Tab...",
+                            "Rename Pane...",
+                            "Toggle Read-Only",
+                            "Toggle Pane Title Bar",
+                            "Copy",
+                            "Paste",
+                            "Select All",
+                            "Copy as HTML",
+                            "Copy as ANSI",
+                            "Copy as Single Line",
+                            "Export Buffer to File...",
+                            "Clear Terminal",
+                            "Toggle Mark Mode (Keyboard Selection)",
+                            "Search the Web for Selection",
+                            "Send Input",
+                            "Find",
+                            "Find Next",
+                            "Find Previous",
+                            "Scroll to Previous Command",
+                            "Scroll to Next Command",
+                            "Select to Previous Command",
+                            "Select to Next Command",
+                            "Scroll to Top",
+                            "Scroll to Bottom",
+                            "Scroll Up (Line)",
+                            "Scroll Down (Line)",
+                            "Scroll Up (Page)",
+                            "Scroll Down (Page)",
+                            "Add Scroll Mark",
+                            "Scroll to Previous Mark",
+                            "Scroll to Next Mark",
+                            "Clear Scroll Marks",
+                            "Run Recent Command...",
+                            "Go to Recent Directory...",
+                            "Run Action...",
+                            "Settings Menu",
+                            "Open Settings",
+                            "Customize Toolbar..."
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "description": "Custom action id."
+                        }
+                      ],
+                      "description": "Action id."
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "text"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "action"
+                      ],
+                      "properties": {
+                        "action": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "open",
+                                "openHere",
+                                "newWindow",
+                                "toggleTabOrientation",
+                                "moveTabToNewWindow",
+                                "moveTabToWindow",
+                                "searchTabs",
+                                "saveSessionAs",
+                                "openSession",
+                                "newTab",
+                                "newTabWithProfile",
+                                "duplicateTab",
+                                "closeTab",
+                                "closeOtherTabs",
+                                "closeTabsToRight",
+                                "restoreClosedTab",
+                                "nextTab",
+                                "previousTab",
+                                "tabSwitcher",
+                                "tabSwitcherReverse",
+                                "focusTab1",
+                                "focusTab2",
+                                "focusTab3",
+                                "focusTab4",
+                                "focusTab5",
+                                "focusTab6",
+                                "focusTab7",
+                                "focusTab8",
+                                "focusTab9",
+                                "focusLastTab",
+                                "moveTabLeft",
+                                "moveTabRight",
+                                "renameTab",
+                                "changeTabColor",
+                                "changeTabIcon",
+                                "toggleBroadcastInput",
+                                "splitRight",
+                                "splitDown",
+                                "duplicatePane",
+                                "closePane",
+                                "closeOtherPanes",
+                                "focusLeft",
+                                "focusRight",
+                                "focusUp",
+                                "focusDown",
+                                "focusNextPane",
+                                "focusPreviousPane",
+                                "focusLastPane",
+                                "resizePaneLeft",
+                                "resizePaneRight",
+                                "resizePaneUp",
+                                "resizePaneDown",
+                                "swapPaneLeft",
+                                "swapPaneRight",
+                                "swapPaneUp",
+                                "swapPaneDown",
+                                "toggleZoom",
+                                "toggleSplitOrientation",
+                                "movePaneToNewTab",
+                                "movePaneToTab",
+                                "renamePane",
+                                "toggleReadOnly",
+                                "togglePaneTitleBar",
+                                "copy",
+                                "paste",
+                                "selectAll",
+                                "copyAsHtml",
+                                "copyAsAnsi",
+                                "copyAsSingleLine",
+                                "exportBuffer",
+                                "clear",
+                                "markMode",
+                                "searchWeb",
+                                "sendInput",
+                                "find",
+                                "findNext",
+                                "findPrevious",
+                                "scrollToPreviousCommand",
+                                "scrollToNextCommand",
+                                "selectToPreviousCommand",
+                                "selectToNextCommand",
+                                "scrollToTop",
+                                "scrollToBottom",
+                                "scrollLineUp",
+                                "scrollLineDown",
+                                "scrollPageUp",
+                                "scrollPageDown",
+                                "addMark",
+                                "scrollToPreviousMark",
+                                "scrollToNextMark",
+                                "clearMarks",
+                                "runRecentCommand",
+                                "goToRecentDirectory",
+                                "runAction",
+                                "openSettingsMenu",
+                                "openSettings",
+                                "customizeToolbar"
+                              ],
+                              "enumDescriptions": [
+                                "Open in New Window",
+                                "Open in Editor",
+                                "New Xtermux Window",
+                                "Toggle Tab Orientation (Horizontal/Vertical)",
+                                "Move Tab to New Window",
+                                "Move Tab to Window...",
+                                "Search Tabs...",
+                                "Save Session As...",
+                                "Open Session...",
+                                "New Tab",
+                                "New Tab with Profile...",
+                                "Duplicate Tab",
+                                "Close Tab",
+                                "Close Other Tabs",
+                                "Close Tabs to the Right",
+                                "Restore Last Closed Tab",
+                                "Next Tab",
+                                "Previous Tab",
+                                "Switch Tab (Most Recently Used)",
+                                "Switch Tab Backward (Most Recently Used)",
+                                "Focus Tab 1",
+                                "Focus Tab 2",
+                                "Focus Tab 3",
+                                "Focus Tab 4",
+                                "Focus Tab 5",
+                                "Focus Tab 6",
+                                "Focus Tab 7",
+                                "Focus Tab 8",
+                                "Focus Tab 9",
+                                "Focus Last Tab",
+                                "Move Tab Left",
+                                "Move Tab Right",
+                                "Rename Tab...",
+                                "Change Tab Color...",
+                                "Change Tab Icon...",
+                                "Toggle Broadcast Input to All Panes of the Tab",
+                                "Split Right",
+                                "Split Down",
+                                "Duplicate Pane",
+                                "Kill Terminal (Close Pane)",
+                                "Close Other Panes",
+                                "Focus Pane Left",
+                                "Focus Pane Right",
+                                "Focus Pane Above",
+                                "Focus Pane Below",
+                                "Focus Next Pane",
+                                "Focus Previous Pane",
+                                "Focus Most Recently Used Pane",
+                                "Resize Pane Left",
+                                "Resize Pane Right",
+                                "Resize Pane Up",
+                                "Resize Pane Down",
+                                "Swap Pane Left",
+                                "Swap Pane Right",
+                                "Swap Pane Up",
+                                "Swap Pane Down",
+                                "Toggle Pane Zoom",
+                                "Toggle Split Orientation",
+                                "Move Pane to New Tab",
+                                "Move Pane to Tab...",
+                                "Rename Pane...",
+                                "Toggle Read-Only",
+                                "Toggle Pane Title Bar",
+                                "Copy",
+                                "Paste",
+                                "Select All",
+                                "Copy as HTML",
+                                "Copy as ANSI",
+                                "Copy as Single Line",
+                                "Export Buffer to File...",
+                                "Clear Terminal",
+                                "Toggle Mark Mode (Keyboard Selection)",
+                                "Search the Web for Selection",
+                                "Send Input",
+                                "Find",
+                                "Find Next",
+                                "Find Previous",
+                                "Scroll to Previous Command",
+                                "Scroll to Next Command",
+                                "Select to Previous Command",
+                                "Select to Next Command",
+                                "Scroll to Top",
+                                "Scroll to Bottom",
+                                "Scroll Up (Line)",
+                                "Scroll Down (Line)",
+                                "Scroll Up (Page)",
+                                "Scroll Down (Page)",
+                                "Add Scroll Mark",
+                                "Scroll to Previous Mark",
+                                "Scroll to Next Mark",
+                                "Clear Scroll Marks",
+                                "Run Recent Command...",
+                                "Go to Recent Directory...",
+                                "Run Action...",
+                                "Settings Menu",
+                                "Open Settings",
+                                "Customize Toolbar..."
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "description": "Custom action id."
+                            }
+                          ]
+                        },
+                        "args": {}
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "xtermux.generatedProfiles": {
+          "type": "object",
+          "default": {
+            "ssh": true,
+            "wsl": true
+          },
+          "properties": {
+            "ssh": {
+              "type": "boolean",
+              "description": "One profile per Host of ~/.ssh/config."
+            },
+            "wsl": {
+              "type": "boolean",
+              "description": "One profile per WSL distribution (Windows)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Generated profiles, listed next to terminal.integrated.profiles."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "xtermux.newTab",
+        "key": "ctrl+shift+t",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.restoreClosedTab",
+        "key": "ctrl+alt+shift+t",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.restoreClosedTab",
+        "key": "cmd+alt+shift+t",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.nextTab",
+        "key": "ctrl+pagedown",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.previousTab",
+        "key": "ctrl+pageup",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.tabSwitcher",
+        "key": "ctrl+tab",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.tabSwitcherReverse",
+        "key": "ctrl+shift+tab",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.splitRight",
+        "key": "ctrl+shift+e",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.splitDown",
+        "key": "ctrl+shift+o",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.duplicatePane",
+        "key": "ctrl+shift+5",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.duplicatePane",
+        "key": "cmd+\\",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.closePane",
+        "key": "ctrl+shift+w",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.focusLeft",
+        "key": "alt+left",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.focusRight",
+        "key": "alt+right",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.focusUp",
+        "key": "alt+up",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.focusDown",
+        "key": "alt+down",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.resizePaneLeft",
+        "key": "alt+shift+left",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.resizePaneRight",
+        "key": "alt+shift+right",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.resizePaneUp",
+        "key": "alt+shift+up",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.resizePaneDown",
+        "key": "alt+shift+down",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.toggleZoom",
+        "key": "ctrl+shift+x",
+        "when": "activeWebviewPanelId == 'xtermux'"
+      },
+      {
+        "command": "xtermux.clear",
+        "key": "cmd+k",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.markMode",
+        "key": "ctrl+shift+m",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.markMode",
+        "key": "cmd+shift+m",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.find",
+        "key": "ctrl+f",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.find",
+        "key": "cmd+f",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.findNext",
+        "key": "f3",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.findNext",
+        "key": "cmd+g",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.findNext",
+        "key": "f3",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.findPrevious",
+        "key": "shift+f3",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.findPrevious",
+        "key": "cmd+shift+g",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.findPrevious",
+        "key": "shift+f3",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.scrollToPreviousCommand",
+        "key": "ctrl+up",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.scrollToPreviousCommand",
+        "key": "cmd+up",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.scrollToNextCommand",
+        "key": "ctrl+down",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.scrollToNextCommand",
+        "key": "cmd+down",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.selectToPreviousCommand",
+        "key": "ctrl+shift+up",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.selectToPreviousCommand",
+        "key": "cmd+shift+up",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.selectToNextCommand",
+        "key": "ctrl+shift+down",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.selectToNextCommand",
+        "key": "cmd+shift+down",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.scrollToTop",
+        "key": "ctrl+home",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.scrollToTop",
+        "key": "cmd+home",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.scrollToBottom",
+        "key": "ctrl+end",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.scrollToBottom",
+        "key": "cmd+end",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.scrollLineUp",
+        "key": "ctrl+alt+pageup",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.scrollLineUp",
+        "key": "alt+cmd+pageup",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.scrollLineDown",
+        "key": "ctrl+alt+pagedown",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.scrollLineDown",
+        "key": "alt+cmd+pagedown",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.scrollPageUp",
+        "key": "cmd+pageup",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.scrollPageDown",
+        "key": "cmd+pagedown",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.runRecentCommand",
+        "key": "ctrl+alt+r",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.runRecentCommand",
+        "key": "ctrl+alt+r",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      },
+      {
+        "command": "xtermux.goToRecentDirectory",
+        "key": "ctrl+g",
+        "when": "activeWebviewPanelId == 'xtermux' && !isMac"
+      },
+      {
+        "command": "xtermux.goToRecentDirectory",
+        "key": "ctrl+g",
+        "when": "activeWebviewPanelId == 'xtermux' && isMac"
+      }
+    ]
+  },
+  "scripts": {
+    "vendor": "node script/vendor.js",
+    "compile:webview": "node script/build-webview.js",
+    "compile": "npm run vendor && tsc -p . && node script/gen-contributes.js --check && node script/gen-docs.js --check && tsc -p src/webview && npm run compile:webview",
+    "watch": "npm run vendor && (tsc -watch -p . & node script/build-webview.js --watch)",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run compile",
+    "gen": "tsc -p . && node script/gen-contributes.js && node script/gen-docs.js",
+    "screenshots": "npm run compile && node script/screenshots/shoot.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/codicons": "^0.0.46-24",
+    "@vscode/vsce": "^3.0.0",
+    "@xterm/addon-clipboard": "^0.2.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-image": "^0.9.0",
+    "@xterm/addon-search": "^0.16.0",
+    "@xterm/addon-serialize": "^0.14.0",
+    "@xterm/addon-unicode11": "^0.9.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.62.1",
+    "typescript": "^5.4.0"
+  }
+}
