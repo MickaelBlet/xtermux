@@ -91,7 +91,40 @@ export interface KeyLike {
   metaKey: boolean;
   key: string;
   code: string;
+  keyCode?: number;
 }
+
+/**
+ * Navigation keys identified by `key`, which does not depend on the layout. Remote sessions
+ * (Citrix, VNC, RDP...) often lose the "extended key" flag of the scan code, so the dedicated
+ * arrows arrive with the numpad `code` (ArrowDown → `Numpad2`) or with an empty `code`.
+ */
+const NAV_KEYS: Record<string, string> = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  Home: 'home',
+  End: 'end',
+  PageUp: 'pageup',
+  PageDown: 'pagedown',
+  Insert: 'insert',
+  Delete: 'delete',
+};
+
+/** Legacy `keyCode` fallback when neither `code` nor `key` identify the key. */
+const KEYCODE_KEYS: Record<number, string> = {
+  33: 'pageup',
+  34: 'pagedown',
+  35: 'end',
+  36: 'home',
+  37: 'left',
+  38: 'up',
+  39: 'right',
+  40: 'down',
+  45: 'insert',
+  46: 'delete',
+};
 
 /** True for a bare modifier press. */
 export function isModifierOnly(e: KeyLike): boolean {
@@ -102,7 +135,11 @@ export function isModifierOnly(e: KeyLike): boolean {
 export function eventToChord(e: KeyLike): string {
   let k: string;
   const c = e.code;
-  if (/^Key[A-Z]$/.test(c)) {
+  if (NAV_KEYS[e.key]) {
+    k = NAV_KEYS[e.key];
+  } else if ((!c || c === 'Unidentified') && (!e.key || e.key === 'Unidentified') && e.keyCode && KEYCODE_KEYS[e.keyCode]) {
+    k = KEYCODE_KEYS[e.keyCode];
+  } else if (/^Key[A-Z]$/.test(c)) {
     k = c.slice(3).toLowerCase();
   } else if (/^Digit[0-9]$/.test(c)) {
     k = c.slice(5);

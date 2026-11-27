@@ -35,6 +35,12 @@ test('keyboard events map to the same chords', () => {
   assert.equal(eventToChord(ev('PageDown', { ctrlKey: true }, 'PageDown')), 'ctrl+pagedown');
   assert.equal(eventToChord(ev('Backslash', { metaKey: true }, '\\')), normalizeKeybinding('cmd+\\')[0]);
   assert.equal(eventToChord(ev('F3', { shiftKey: true }, 'F3')), 'shift+f3');
+  // Remote sessions (Citrix...) losing the extended-key flag: arrows arrive with numpad or empty codes.
+  assert.equal(eventToChord(ev('Numpad2', { altKey: true }, 'ArrowDown')), 'alt+down');
+  assert.equal(eventToChord(ev('Numpad8', { altKey: true }, 'ArrowUp')), 'alt+up');
+  assert.equal(eventToChord(ev('', { altKey: true }, 'ArrowDown')), 'alt+down');
+  assert.equal(eventToChord({ ...ev('', { altKey: true }, 'Unidentified'), keyCode: 40 }), 'alt+down');
+  assert.equal(eventToChord(ev('Numpad2', {}, '2')), 'numpad2');
 });
 
 test('key labels', () => {
