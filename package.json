@@ -2,7 +2,7 @@
   "name": "xtermux",
   "displayName": "Xtermux",
   "description": "VS Code-like terminal manager (tabs, splits, shell integration, links, find, session restore) in separate windows.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "mblet",
   "icon": "media/icon-white.png",
   "license": "MIT",
