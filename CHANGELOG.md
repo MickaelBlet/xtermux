@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0] - 2026-11-28
 
 ### Added
 
@@ -38,4 +38,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - zsh repeated command-executed marks breaking command output ranges.
 - Tab bell / attention marks not cleared on the tab bar when the pane gets input or focus.
 
-[Unreleased]: https://github.com/MickaelBlet/xtermux/commits/HEAD
+[Unreleased]: https://github.com/MickaelBlet/xtermux/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/MickaelBlet/xtermux/releases/tag/v0.1.0
