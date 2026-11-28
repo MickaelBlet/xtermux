@@ -89,7 +89,24 @@ function checkDpr(): void {
     remeasureAll();
   }
 }
+/**
+ * Snap the app height down to whole device pixels: with fractional scaling (e.g. 125%) the
+ * viewport can end mid-pixel and the bottom pane border gets clipped. A maximized window on
+ * Windows also loses its last device pixels under the screen edge (measured: 2px), so keep
+ * them free there.
+ */
+const MAXIMIZED_BOTTOM_CLIP = 2;
+function snapAppHeight(): void {
+  const dpr = window.devicePixelRatio || 1;
+  const h = document.documentElement.getBoundingClientRect().height;
+  const maximized = outerWidth >= screen.availWidth && outerHeight >= screen.availHeight;
+  const devicePx = Math.floor(h * dpr) - (maximized ? MAXIMIZED_BOTTOM_CLIP : 0);
+  // Set on #app, not <html>: <html> style changes trigger the theme observer.
+  document.getElementById('app')?.style.setProperty('height', `${devicePx / dpr}px`);
+}
+snapAppHeight();
 window.addEventListener('resize', () => {
+  snapAppHeight();
   checkDpr();
   fitAll();
 });
@@ -103,6 +120,7 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
   matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
     'change',
     () => {
+      snapAppHeight();
       checkDpr();
       fitAll();
       watchDpr();

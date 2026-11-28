@@ -1,4 +1,5 @@
 import type { IDecoration, IMarker, Terminal } from '@xterm/xterm';
+import { colorVar } from './theme';
 import { config } from './vscode';
 
 const MAX_MATCHES = 500;
@@ -27,21 +28,27 @@ export class SelectionHighlighter {
     const pos = this.term.getSelectionPosition();
     const buf = this.term.buffer.active;
     const cursorAbs = buf.baseY + buf.cursorY;
+    const color = colorVar('--vscode-editorOverviewRuler-selectionHighlightForeground', '#a0a0a0cc');
     for (let y = 0; y < buf.length && this.items.length < MAX_MATCHES; y++) {
       const line = buf.getLine(y)?.translateToString(true);
       if (!line) {
         continue;
       }
       for (let x = line.indexOf(text); x >= 0 && this.items.length < MAX_MATCHES; x = line.indexOf(text, x + 1)) {
-        if (pos && pos.start.y === y && pos.start.x === x) {
-          continue;
-        }
+        const selected = pos?.start.y === y && pos.start.x === x;
         const marker = this.term.registerMarker(y - cursorAbs);
         if (!marker) {
           continue;
         }
-        const deco = this.term.registerDecoration({ marker, x, width: text.length, layer: 'top' });
-        deco?.onRender((el) => el.classList.add('sel-highlight'));
+        const deco = this.term.registerDecoration({
+          marker,
+          x,
+          width: text.length,
+          layer: 'top',
+          overviewRulerOptions: { color, position: 'center' },
+        });
+        // The selection itself only gets a ruler mark.
+        deco?.onRender((el) => el.classList.toggle('sel-highlight', !selected));
         this.items.push({ marker, deco });
       }
     }

@@ -10,16 +10,30 @@
 From the command line:
 
 ```sh
-code --install-extension xtermux-0.3.0.vsix
+code --install-extension xtermux-0.1.0.vsix
 ```
 
 Or in VS Code: **Extensions** view → `…` menu → **Install from VSIX…** and pick the file.
 
-To build the package yourself, see [Development](../../README.md#development).
+## Build the package yourself
+
+```sh
+git clone https://github.com/MickaelBlet/xtermux.git
+cd xtermux
+./script/build.sh                      # npm ci if needed, compile, vsce package
+code --install-extension xtermux-*.vsix
+```
+
+The other scripts (watch, tests, screenshots) are listed in [Development](../../README.md#development).
 
 ## Remote windows (SSH, WSL, Dev Containers)
 
 Xtermux runs where its extension host runs. In a remote window (Remote - SSH, WSL, Dev Containers), install it in the remote, as for any workspace extension: shells, profiles, `~/.ssh/config` and file links are then those of the remote machine.
+
+## Check that it works
+
+1. Command Palette (`F1`) → `Xtermux: Open in Editor`: an editor tab opens with your default shell.
+2. Run `ls`: a blue dot appears in the left gutter next to the command. That dot means shell integration is active (command decorations, splits in the same directory, recent commands). No dot: see [Troubleshooting](15-troubleshooting.md#faq).
 
 ## Uninstall
 

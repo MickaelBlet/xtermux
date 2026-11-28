@@ -7,7 +7,7 @@ type Action = (l: Layout) => void;
 interface LocalBinding {
   /** VS Code syntax; `mod` = cmd on macOS, ctrl elsewhere. */
   key: string;
-  when?: 'mac' | 'notMac' | 'windows';
+  when?: 'mac' | 'notMac' | 'ctrlCopyPaste';
   needsSelection?: boolean;
   run: Action;
 }
@@ -24,8 +24,8 @@ const LOCAL: LocalBinding[] = [
   { key: 'ctrl+shift+v', when: 'notMac', run: si((p) => p.requestPaste()) },
   { key: 'shift+insert', when: 'notMac', run: si((p) => p.requestPaste()) },
   { key: 'ctrl+insert', when: 'notMac', run: si((p) => p.copy()) },
-  { key: 'ctrl+c', when: 'windows', needsSelection: true, run: si((p) => (p.copy(), p.term.clearSelection())) },
-  { key: 'ctrl+v', when: 'windows', run: si((p) => p.requestPaste()) },
+  { key: 'ctrl+c', when: 'ctrlCopyPaste', needsSelection: true, run: si((p) => (p.copy(), p.term.clearSelection())) },
+  { key: 'ctrl+v', when: 'ctrlCopyPaste', run: si((p) => p.requestPaste()) },
   { key: 'cmd+c', when: 'mac', run: si((p) => p.copy()) },
   { key: 'cmd+v', when: 'mac', run: si((p) => p.requestPaste()) },
   { key: 'ctrl+shift+a', when: 'notMac', run: si((p) => p.term.selectAll()) },
@@ -54,8 +54,8 @@ function platformOk(b: LocalBinding): boolean {
       return isMac();
     case 'notMac':
       return !isMac();
-    case 'windows':
-      return config.platform === 'windows';
+    case 'ctrlCopyPaste':
+      return !isMac() && config.ctrlCopyPaste;
     default:
       return true;
   }

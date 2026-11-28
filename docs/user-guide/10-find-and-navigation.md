@@ -13,6 +13,8 @@
 | <kbd>Alt+C</kbd> / <kbd>Alt+W</kbd> / <kbd>Alt+R</kbd> | match case / whole word / regular expression |
 | <kbd>Esc</kbd> | close |
 
+Regular expression examples: `ERROR|WARN`, `id=1[0-9a-f]{3}`, `\b5\d\d\b` (HTTP 5xx codes).
+
 ## Scrolling
 
 | Action | Linux / Windows | macOS |
@@ -28,10 +30,21 @@ Mouse wheel speed: `terminal.integrated.mouseWheelScrollSensitivity`, `fastScrol
 
 Bookmarks in the scrollback, shown in the overview ruler:
 
-- `Xtermux: Add Scroll Mark`
+- `Xtermux: Add Scroll Mark` (also in the pane context menu)
 - `Xtermux: Scroll to Previous Mark` / `Next Mark`
 - `Xtermux: Clear Scroll Marks`
 
-These commands have no default keys: bind them in `keybindings.json` (see [Key bindings](../reference/keybindings.md)).
+These commands have no default keys. For example:
+
+```jsonc
+// keybindings.json
+[
+  { "key": "ctrl+alt+m", "command": "xtermux.addMark", "when": "activeWebviewPanelId == 'xtermux'" },
+  { "key": "ctrl+alt+k", "command": "xtermux.scrollToPreviousMark", "when": "activeWebviewPanelId == 'xtermux'" },
+  { "key": "ctrl+alt+j", "command": "xtermux.scrollToNextMark", "when": "activeWebviewPanelId == 'xtermux'" }
+]
+```
+
+Typical use: add a mark before starting a long test run, then jump back to it to read the output from the start.
 
 Next: [Custom actions and toolbar](11-custom-actions-and-toolbar.md).

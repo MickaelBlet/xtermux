@@ -31,6 +31,14 @@ test('link offsets', () => {
   assert.equal(l.end, 12);
 });
 
+test('Nerd Font icons are not part of links', () => {
+  assert.deepEqual(paths('\uf07c ~/work/src'), [['path', '~/work/src', undefined, undefined]]);
+  assert.deepEqual(paths('\u{f024b}src/a.ts\ue0b0'), [['path', 'src/a.ts', undefined, undefined]]);
+  assert.deepEqual(paths('https://x.org/a\ue0b1'), [['url', 'https://x.org/a', undefined, undefined]]);
+  const [l] = detectLinks('\u{f024b} src/a.ts');
+  assert.equal(l.start, 3);
+});
+
 test('OSC 633 unescape', () => {
   assert.equal(unescapeValue('echo a\\x3bb \\\\n'), 'echo a;b \\n');
 });

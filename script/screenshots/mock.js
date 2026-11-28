@@ -69,12 +69,12 @@
   ]);
 
   const GITLOG = nl([
-    `${c.yellow}* 3f9c2e1${c.reset}${c.bcyan} (HEAD -> ${c.bgreen}main${c.bcyan})${c.reset} Add pane drag & drop between tabs`,
-    `${c.yellow}* b71d0a4${c.reset} Restore sessions with scrollback`,
-    `${c.yellow}* 92e4c55${c.reset} Mark mode: block selection`,
-    `${c.yellow}* 0d18aa7${c.reset} Generated SSH and WSL profiles`,
-    `${c.yellow}* e5a3b90${c.reset} Toolbar: drag to reorder`,
-    `${c.yellow}* 6c2f1de${c.reset} Copy as HTML / ANSI`,
+    `${c.yellow}3f9c2e1${c.reset}${c.bcyan} (HEAD -> ${c.bgreen}main${c.bcyan})${c.reset} Add pane drag & drop between tabs`,
+    `${c.yellow}b71d0a4${c.reset} Restore sessions with scrollback`,
+    `${c.yellow}92e4c55${c.reset} Mark mode: block selection`,
+    `${c.yellow}0d18aa7${c.reset} Generated SSH and WSL profiles`,
+    `${c.yellow}e5a3b90${c.reset} Toolbar: drag to reorder`,
+    `${c.yellow}6c2f1de${c.reset} Copy as HTML / ANSI`,
   ]);
 
   const GITSTATUS = nl([
@@ -86,7 +86,7 @@
 
   const BUILD_FAIL = nl([
     '',
-    `> xtermux@0.3.0 compile`,
+    `> xtermux@0.1.0 compile`,
     `> tsc -p . && node script/build-webview.js`,
     '',
     `${c.bcyan}src/webview/layout.ts${c.reset}:${c.byellow}412${c.reset}:${c.byellow}7${c.reset} - ${c.bred}error${c.reset}${c.gray} TS2345: ${c.reset}Argument of type 'string' is not assignable to parameter of type 'Orientation'.`,
@@ -96,7 +96,7 @@
 
   const BUILD_OK = nl([
     '',
-    `> xtermux@0.3.0 compile`,
+    `> xtermux@0.1.0 compile`,
     `> tsc -p . && node script/build-webview.js`,
     '',
     `  media/webview.js  ${c.bcyan}704.9kb${c.reset}`,
@@ -148,7 +148,7 @@
   const CONTENT = {
     empty: () => prompt(P),
     ls: () => cmd(P, 'ls -la', LS) + prompt(P),
-    git: () => cmd(P, 'git log --oneline --graph -6', GITLOG) + cmd(P, 'git status --short', GITSTATUS) + prompt(P),
+    git: () => cmd(P, 'git log --oneline -6', GITLOG) + cmd(P, 'git status --short', GITSTATUS) + prompt(P),
     build: () => cmd(P, 'npm run compile', BUILD_FAIL, 2) + cmd(P, 'npm run compile', BUILD_OK) + prompt(P),
     buildFail: () => cmd(P, 'npm run compile', BUILD_FAIL, 2) + prompt(P),
     tests: () => cmd(P, 'npm test', TESTS) + prompt(P),
@@ -165,8 +165,25 @@
       OSC(`633;E;npm run package;${NONCE}`) +
       OSC('633;C') +
       '\r\n' +
-      `${c.gray}Packaging xtermux@0.3.0…${c.reset}\r\n` +
+      `${c.gray}Packaging xtermux@0.1.0…${c.reset}\r\n` +
       OSC('9;4;1;64'),
+    hero: () => cmd(P, 'npm run compile', BUILD_FAIL, 2) + cmd(P, 'npm run compile', BUILD_OK) + cmd(P, 'ls -la', LS) + prompt(P),
+    indeterminate: () =>
+      prompt(P) +
+      'npm run deploy' +
+      OSC(`633;E;npm run deploy;${NONCE}`) +
+      OSC('633;C') +
+      '\r\n' +
+      `${c.gray}Waiting for the staging slot…${c.reset}\r\n` +
+      OSC('9;4;3'),
+    deployError: () =>
+      prompt(P) +
+      './scripts/migrate.sh' +
+      OSC(`633;E;./scripts/migrate.sh;${NONCE}`) +
+      OSC('633;C') +
+      '\r\n' +
+      `migrating 412/515 tables…\r\n${c.bred}error:${c.reset} lock timeout on table "events"\r\n` +
+      OSC('9;4;2;80'),
     web1: () => prompt('/var/www', { host: 'web-1', branch: null }),
     web2: () => prompt('/var/www', { host: 'web-2', branch: null }),
     web3: () => prompt('/var/www', { host: 'web-3', branch: null }),
@@ -185,7 +202,20 @@
       prompt(P),
   };
 
+  /** Command outputs for `__shot.finish`. */
+  const OUTPUT = { buildFail: BUILD_FAIL, buildOk: BUILD_OK, tests: TESTS, gitlog: GITLOG, ls: LS };
+
   const shot = window.__SHOT__ || { config: {}, snapshot: undefined, panes: [] };
+
+  /** `buffer: '@name'` in a snapshot pane: saved scrollback = CONTENT[name] without OSC sequences (as serialized). */
+  function restoreBuffers(snap) {
+    const walk = (n) => {
+      if (!n) return;
+      if (n.kind === 'split') return walk(n.a), walk(n.b);
+      if (typeof n.buffer === 'string' && n.buffer.startsWith('@')) n.buffer = CONTENT[n.buffer.slice(1)]().replace(/\x1b\][^\x07]*\x07/g, '');
+    };
+    (snap?.tabs ?? []).forEach((t) => walk(t.root));
+  }
   const toWebview = (msg) => window.postMessage(msg, '*');
   const spawned = [];
   let spawnIndex = 0;
@@ -194,6 +224,9 @@
     send: toWebview,
     spawned,
     content: (name) => CONTENT[name](),
+    /** Rest of a command typed at a prompt (echoed by `input`): executed, output, exit code, next prompt. */
+    finish: (line, out, exit = 0) =>
+      OSC(`633;E;${line.replace(/;/g, '\\x3b')};${NONCE}`) + OSC('633;C') + '\r\n' + (OUTPUT[out] ? OUTPUT[out] + '\r\n' : '') + OSC(`633;D;${exit}`) + prompt(P),
     posted: [],
     ready: false,
   };
@@ -208,6 +241,7 @@
       switch (msg.type) {
         case 'ready':
           toWebview({ type: 'config', ...shot.config });
+          restoreBuffers(shot.snapshot);
           toWebview({ type: 'restore', snapshot: shot.snapshot, force: true });
           window.__shot.ready = true;
           break;

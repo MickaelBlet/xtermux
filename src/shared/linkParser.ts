@@ -19,6 +19,12 @@ const PATH_BODY = String.raw`(?:[A-Za-z]:[\\/]|~[\\/]|\.{1,2}[\\/]|[\\/])?(?:[^\
 const SUFFIX = String.raw`(?::(\d+)(?:[:.](\d+))?|\((\d+)(?:,\s?(\d+))?\)|\[(\d+)(?:,\s?(\d+))?\]|",? line (\d+)(?:, col(?:umn)? (\d+))?| on line (\d+)(?: col(?:umn)? (\d+))?)?`;
 const PATH_RE = new RegExp(`(${PATH_BODY})${SUFFIX}`, 'g');
 
+// Private Use Area glyphs (Nerd Font / powerline icons) never belong to a link.
+const PUA_RE = /[\uE000-\uF8FF]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/g;
+
+/** Replaces icon glyphs with spaces, keeping UTF-16 offsets unchanged. */
+const blankIcons = (s: string): string => s.replace(PUA_RE, (c) => ' '.repeat(c.length));
+
 function trimTrailing(s: string): string {
   return s.replace(/[.,;:!?'")\]}>]+$/, '');
 }
@@ -36,7 +42,8 @@ function looksLikePath(p: string, hasSuffix: boolean): boolean {
   return /[\\/]/.test(p) || /\.[A-Za-z0-9_-]{1,10}$/.test(p) || hasSuffix;
 }
 
-export function detectLinks(text: string): DetectedLink[] {
+export function detectLinks(raw: string): DetectedLink[] {
+  const text = blankIcons(raw);
   const out: DetectedLink[] = [];
   const taken: [number, number][] = [];
 

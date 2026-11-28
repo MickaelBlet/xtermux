@@ -545,6 +545,8 @@ export class XtermuxPanel implements vscode.Disposable {
   private readonly pending = new Map<string, string>();
   private flushTimer: NodeJS.Timeout | undefined;
   private disposed = false;
+  /** Status bar progress for OSC 9;4: `end` resolves the running withProgress task. */
+  private progress: { report: (message: string) => void; end: () => void } | undefined;
 
   constructor(
     private readonly m: Manager,
@@ -557,7 +559,10 @@ export class XtermuxPanel implements vscode.Disposable {
   ) {
     this.key = `w${index}-${Date.now().toString(36)}`;
     const media = vscode.Uri.joinPath(m.ctx.extensionUri, 'media');
-    panel.iconPath = vscode.Uri.joinPath(media, 'terminal.svg');
+    panel.iconPath = {
+      light: vscode.Uri.joinPath(media, 'terminal-light.svg'),
+      dark: vscode.Uri.joinPath(media, 'terminal-dark.svg'),
+    };
     panel.title = this.label;
     panel.webview.html = this.html();
     this.subs.push(
@@ -736,10 +741,38 @@ export class XtermuxPanel implements vscode.Disposable {
           }
         });
         break;
+      case 'progress':
+        this.showProgress(msg.state, msg.value, msg.label);
+        break;
       case 'saveFile':
         void this.saveFile(msg.name, msg.content).then((v) => this.respond(msg.reqId, v));
         break;
     }
+  }
+
+  /** Mirrors the window's OSC 9;4 progress in the status bar (state 0 removes it). */
+  private showProgress(state: number, value: number, label: string): void {
+    if (!state) {
+      this.progress?.end();
+      this.progress = undefined;
+      return;
+    }
+    const suffix = state === 2 ? ' (error)' : state === 4 ? ' (paused)' : '';
+    const message = `${label}${state === 3 ? '' : ` ${value}%`}${suffix}`;
+    if (!this.progress) {
+      let report: (m: string) => void = () => undefined;
+      let end: () => void = () => undefined;
+      const done = new Promise<void>((resolve) => (end = resolve));
+      const ready = new Promise<void>((resolve) => {
+        void vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: this.label }, (p) => {
+          report = (m) => p.report({ message: m });
+          resolve();
+          return done;
+        });
+      });
+      this.progress = { report: (m) => void ready.then(() => report(m)), end: () => end() };
+    }
+    this.progress.report(message);
   }
 
   /** Generic quick pick; returns `{ index, label }` (index -1 for history entries) or indices with `canPickMany`. */
@@ -847,6 +880,8 @@ export class XtermuxPanel implements vscode.Disposable {
     }
     this.disposed = true;
     this.flush();
+    this.progress?.end();
+    this.progress = undefined;
     this.m.unregister(this);
     this.subs.forEach((d) => d.dispose());
     this.subs.length = 0;

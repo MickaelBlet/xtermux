@@ -42,6 +42,7 @@ export const config: TerminalConfig = {
   altClickMovesCursor: true,
   macOptionIsMeta: false,
   wordSeparators: ' ()[]{}\',"`─‘’“”|',
+  ctrlCopyPaste: true,
   gpuAcceleration: 'auto',
   enableBell: false,
   enableVisualBell: false,

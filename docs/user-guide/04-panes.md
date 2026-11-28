@@ -2,7 +2,7 @@
 
 A tab holds a tree of panes split horizontally or vertically.
 
-![Four panes with title bars](../images/panes.png)
+![Four panes with title bars; the "prod" pane is read-only](../images/panes.png)
 
 ## Split
 
@@ -13,7 +13,7 @@ A tab holds a tree of panes split horizontally or vertically.
 | Close pane (kills its process) | <kbd>Ctrl+Shift+W</kbd> |
 | Close other panes | `Xtermux: Close Other Panes` |
 
-A new pane starts in the directory of the focused pane when shell integration reports it. Duplicating an SSH or WSL pane reconnects in its remote directory (see [Profiles](06-profiles.md)).
+A new pane starts in the directory of the focused pane when shell integration reports it. Duplicating an SSH or WSL pane reconnects in its remote directory (see [Profiles](06-profiles.md#remote-directories)).
 
 ## Focus, resize, swap
 
@@ -27,6 +27,17 @@ A new pane starts in the directory of the focused pane when shell integration re
 | Toggle the orientation of the parent split | `Xtermux: Toggle Split Orientation` |
 
 Unfocused panes are dimmed (`xtermux.unfocusedPaneOpacity`, `1` disables it).
+
+Commands without default keys can get yours, for example:
+
+```jsonc
+// keybindings.json
+[
+  { "key": "ctrl+alt+shift+right", "command": "xtermux.swapPaneRight", "when": "activeWebviewPanelId == 'xtermux'" },
+  { "key": "ctrl+alt+shift+left", "command": "xtermux.swapPaneLeft", "when": "activeWebviewPanelId == 'xtermux'" },
+  { "key": "ctrl+alt+o", "command": "xtermux.focusLastPane", "when": "activeWebviewPanelId == 'xtermux'" }
+]
+```
 
 ## Move panes
 
@@ -51,12 +62,14 @@ A plain <kbd>Alt</kbd>+click (without dragging) still reaches the terminal (`ter
 
 ## Read-only
 
-`Xtermux: Toggle Read-Only` blocks keyboard input and paste in the pane (typing flashes the pane). Terminal reports requested by programs (cursor position, colors…) are still answered.
+`Xtermux: Toggle Read-Only` blocks keyboard input and paste in the pane: a lock shows in the pane (and its title bar), and typing flashes the pane. Terminal reports requested by programs (cursor position, colors…) are still answered. Useful for a production shell or a log you only watch.
 
 ## Broadcast input
 
 `Xtermux: Toggle Broadcast Input to All Panes of the Tab` sends keystrokes and pastes of the focused pane to every pane of the tab. Broadcast panes get a dashed border.
 
 ![Broadcast input to three SSH panes](../images/broadcast.png)
+
+Example: open one SSH pane per server in a tab (`⌄` → a generated SSH profile, then **Split** for the next ones, or see the [recipe](14-recipes.md#run-the-same-command-on-several-servers)), toggle broadcast, type `sudo apt update` once. Read-only panes of the tab do not receive the input.
 
 Next: [Windows and sessions](05-windows-and-sessions.md).

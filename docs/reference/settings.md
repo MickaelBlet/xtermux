@@ -31,7 +31,9 @@ Xtermux-specific settings (`xtermux.*`). Most `terminal.integrated.*` settings a
 | `xtermux.notifications` | `off` \| `unfocused` \| `always` | `"unfocused"` | Desktop notifications requested by programs (OSC 9, OSC 777) and finished commands. |
 | `xtermux.notifyCommandFinished` | number | `10` | Notify when a shell-integrated command running at least this many seconds finishes unseen (0 disables). |
 | `xtermux.pasteFilters` | array | `[]` | Filters applied to pasted text. |
-| `xtermux.highlightSelection` | boolean | `true` | Highlight every other occurrence of a single-line selection. |
+| `xtermux.wordSeparators` | string | `""` | Characters that end a word on double-click and in mark mode. Empty: terminal.integrated.wordSeparators. |
+| `xtermux.ctrlCopyPaste` | boolean | `true` | On Linux and Windows, Ctrl+C copies when text is selected (otherwise sends SIGINT) and Ctrl+V pastes. |
+| `xtermux.highlightSelection` | boolean | `true` | Highlight every other occurrence of a single-line selection and mark them on the overview ruler. |
 | `xtermux.searchWebUrl` | string | `"https://www.google.com/search?q=%s"` | URL used by "Search the Web"; %s is replaced with the selection. |
 | `xtermux.toolbar` | array | `["toggleZoom","splitDown","splitRight","openSession","toggleTabOrientation"]` | Tab bar buttons: action ids (the `xtermux.*` command without prefix, e.g. `duplicatePane`, `toggleZoom`), custom action ids (or names) from `xtermux.actions`, or `"separator"`. Drag the buttons to reorder, right-click them to customize. |
 | `xtermux.actions` | array | `[]` | Custom actions, run with `Xtermux: Run Action...` (`"args": { "id": "..." }` in keybindings.json) or from the toolbar. Each one has a `name` (also its id unless `id` is set) and one of: `text` (sent to the terminal, end with `\r` to run it), `action` (+ `args`: a Xtermux action id or another custom action) or `actions` (steps: an action id, `{ text }` or `{ action, args }`). |

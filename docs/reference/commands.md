@@ -111,6 +111,9 @@ Columns: **Keys** = Linux / Windows default, **macOS** = macOS default when diff
 | `xtermux.scrollToNextCommand` | Scroll to Next Command | <kbd>Ctrl+↓</kbd> | <kbd>Cmd+↓</kbd> |  |
 | `xtermux.selectToPreviousCommand` | Select to Previous Command | <kbd>Ctrl+Shift+↑</kbd> | <kbd>Cmd+Shift+↑</kbd> |  |
 | `xtermux.selectToNextCommand` | Select to Next Command | <kbd>Ctrl+Shift+↓</kbd> | <kbd>Cmd+Shift+↓</kbd> |  |
+| `xtermux.copyLastCommand` | Copy Last Command |  |  |  |
+| `xtermux.copyLastCommandOutput` | Copy Last Command Output |  |  | ✓ |
+| `xtermux.copyLastCommandAndOutput` | Copy Last Command and Output |  |  |  |
 | `xtermux.scrollToTop` | Scroll to Top | <kbd>Ctrl+Home</kbd> | <kbd>Cmd+Home</kbd> |  |
 | `xtermux.scrollToBottom` | Scroll to Bottom | <kbd>Ctrl+End</kbd> | <kbd>Cmd+End</kbd> |  |
 | `xtermux.scrollLineUp` | Scroll Up (Line) | <kbd>Ctrl+Alt+PageUp</kbd> | <kbd>Alt+Cmd+PageUp</kbd> |  |

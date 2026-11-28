@@ -10,7 +10,7 @@ Xtermux honors these VS Code terminal settings. Changes apply live.
 | Buffer | `scrollback` |
 | Colors | `minimumContrastRatio`, `drawBoldTextInBrightColors` |
 | Scrolling | `mouseWheelScrollSensitivity`, `fastScrollSensitivity`, `smoothScrolling` |
-| Mouse and selection | `copyOnSelection`, `altClickMovesCursor`, `wordSeparators` |
+| Mouse and selection | `copyOnSelection`, `altClickMovesCursor`, `wordSeparators` (overridable with `xtermux.wordSeparators`) |
 | Keyboard | `macOptionIsMeta`, `sendKeybindingsToShell` |
 | Rendering | `gpuAcceleration` |
 | Bell | `enableBell`, `enableVisualBell` |

@@ -18,8 +18,8 @@ html, body {
 
 #app {
   display: flex;
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
 }
 
 body.tabs-horizontal #app { flex-direction: column; }
@@ -241,6 +241,7 @@ body.dragging .pane { pointer-events: none; }
   pointer-events: none;
   border: var(--tx-border-w, 1px) solid transparent;
   border-radius: inherit;
+  z-index: 9; /* above xterm's own layers (helpers, decorations, overview ruler) */
 }
 
 .tab-root:not(.single) .pane.focused::after {
@@ -324,6 +325,15 @@ body.gutter .pane .xterm { padding-left: calc(var(--tx-pad-left, 6px) + 10px); }
   animation: nav-fade 1.5s ease-in forwards;
 }
 @keyframes nav-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+
+.copy-flash {
+  pointer-events: none;
+  background: var(--vscode-editor-findMatchHighlightBackground, rgba(234, 92, 0, 0.33));
+  border: 1px solid var(--vscode-focusBorder);
+  box-sizing: border-box;
+  animation: copy-flash 0.6s ease-out forwards;
+}
+@keyframes copy-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------------------------------------------------------------- find widget */
 
@@ -489,8 +499,22 @@ body.gutter .pane .xterm { padding-left: calc(var(--tx-pad-left, 6px) + 10px); }
 .pane-progress.state-1, .pane-progress.state-2, .pane-progress.state-4 { display: block; transition: width 0.2s; }
 .pane-progress.state-2 { background: var(--vscode-terminal-ansiRed, #f14c4c); }
 .pane-progress.state-4 { background: var(--vscode-terminal-ansiYellow, #cca700); }
-.pane-progress.state-3 { display: block; width: 30%; animation: progress-slide 1.4s linear infinite; }
-@keyframes progress-slide { from { left: -30%; } to { left: 100%; } }
+.pane-progress svg { display: none; }
+.pane-progress.state-3 { display: block; right: 0; bottom: 0; height: auto; background: none; }
+.pane-progress.state-3 svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pane-progress.state-3 rect {
+  /* rect path starts top-left and runs clockwise */
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  fill: none;
+  stroke: var(--vscode-progressBar-background, var(--vscode-focusBorder));
+  stroke-width: 2px;
+  stroke-dasharray: 15 85;
+  animation: progress-border 3s linear infinite;
+}
+@keyframes progress-border { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
 
 .pane.read-only .pane-term::before {
   content: '\ea75'; /* codicon-lock */
@@ -574,6 +598,10 @@ body.gutter .pane .xterm { padding-left: calc(var(--tx-pad-left, 6px) + 10px); }
 @keyframes icon-swap-in { 50% { opacity: 1; } }
 
 body.reduce-motion .tab.attention::after { animation: none; opacity: 0.18; }
+/* Indeterminate progress: a static dash on the border instead of a running one. */
+body.reduce-motion .pane-progress.state-3 rect { animation: none; }
+/* Indeterminate tab ring: a static quarter arc instead of a spinning one. */
+body.reduce-motion .tab .progress-ring.state-3 { animation: none; }
 body.reduce-motion .tab.attention .icon::before, body.reduce-motion .pane.attention .pane-title .icon::before { animation: none; opacity: 0; }
 body.reduce-motion .tab.attention .icon::after, body.reduce-motion .pane.attention .pane-title .icon::after { animation: none; opacity: 1; }
 .tab.pane-drop { box-shadow: inset 0 0 0 1px var(--vscode-focusBorder); }
@@ -682,7 +710,7 @@ body.resizing-tabs .pane-term { pointer-events: none; }
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  border: 2px solid var(--vscode-focusBorder, #007fd4);
+  border: 1px solid var(--vscode-focusBorder, #007fd4);
 }
 
 /* ---------------------------------------------------------------- vertical tabs: split panes */

@@ -16,6 +16,18 @@ import { type Command, ShellIntegration } from './shellIntegration';
 import { colorVar, terminalTheme } from './theme';
 import { config, ID_PREFIX, post, request } from './vscode';
 
+/** Pane whose terminal received the current middle-button press (reset on every middle press). */
+let middleDownPane: Pane | undefined;
+window.addEventListener(
+  'mousedown',
+  (ev) => {
+    if (ev.button === 1) {
+      middleDownPane = undefined;
+    }
+  },
+  true,
+);
+
 export interface PaneHost {
   onFocus(pane: Pane): void;
   onMetaChange(pane: Pane): void;
@@ -103,7 +115,10 @@ function terminalOptions(): ITerminalOptions {
 }
 
 /** Terminal reports (cursor position, device attributes, status, focus): never blocked nor broadcast. */
-const REPORT = /^\x1b\[[?>]?[\d;]*[Rcn]$|^\x1b\[[IO]$/;
+const REPORT = /^\x1b\[[?>]?[\d;]*[Rcn]$|^\x1b\[[IO]$|^\x1b\[\?\d+u$/;
+
+/** Kitty keyboard flags we honour: only "disambiguate escape codes" (bit 0). */
+const KITTY_SUPPORTED = 0b1;
 export const isTerminalReport = (data: string): boolean => REPORT.test(data);
 
 export class Pane {
@@ -144,6 +159,8 @@ export class Pane {
   /** Output since the last `takeBuffer()`. */
   private dirty = false;
   private copyTimer = 0;
+  /** Kitty keyboard protocol flag stack (CSI > u push / CSI < u pop / CSI = u set). */
+  private kittyStack: number[] = [];
 
   constructor(
     private readonly host: PaneHost,
@@ -197,6 +214,8 @@ export class Pane {
     this.termEl.className = 'pane-term';
     this.progressEl = document.createElement('div');
     this.progressEl.className = 'pane-progress';
+    // Indeterminate state: a dash running clockwise around the pane border.
+    this.progressEl.innerHTML = '<svg><rect pathLength="100"/></svg>';
     this.el.append(this.titleEl, this.termEl, this.progressEl);
 
     this.term = new Terminal(terminalOptions());
@@ -230,6 +249,39 @@ export class Pane {
       }
       return true;
     });
+    // Minimal kitty keyboard protocol so TUIs (bubbletea: docker-agent) detect Shift+Enter.
+    const kittyParam = (p: (number | number[])[], i: number, def: number): number => {
+      const v = p[i];
+      const n = Array.isArray(v) ? v[0] : v;
+      return n === undefined || n < 0 ? def : n;
+    };
+    this.term.parser.registerCsiHandler({ prefix: '?', final: 'u' }, () => {
+      this.term.input(`\x1b[?${this.kittyFlags()}u`, false);
+      return true;
+    });
+    this.term.parser.registerCsiHandler({ prefix: '>', final: 'u' }, (p) => {
+      if (this.kittyStack.length >= 64) {
+        this.kittyStack.shift();
+      }
+      this.kittyStack.push(kittyParam(p, 0, 0) & KITTY_SUPPORTED);
+      return true;
+    });
+    this.term.parser.registerCsiHandler({ prefix: '<', final: 'u' }, (p) => {
+      this.kittyStack.splice(-Math.max(1, kittyParam(p, 0, 1)));
+      return true;
+    });
+    this.term.parser.registerCsiHandler({ prefix: '=', final: 'u' }, (p) => {
+      const flags = kittyParam(p, 0, 0) & KITTY_SUPPORTED;
+      const mode = kittyParam(p, 1, 1);
+      const cur = this.kittyFlags();
+      const next = mode === 2 ? cur | flags : mode === 3 ? cur & ~flags : flags;
+      if (this.kittyStack.length) {
+        this.kittyStack[this.kittyStack.length - 1] = next;
+      } else {
+        this.kittyStack.push(next);
+      }
+      return true;
+    });
     this.term.parser.registerOscHandler(777, (d) => {
       const r = parseOsc777(d);
       if (r) {
@@ -238,7 +290,21 @@ export class Pane {
       return true;
     });
 
-    this.term.attachCustomKeyEventHandler((e) => !isPassthrough(e));
+    this.term.attachCustomKeyEventHandler((e) => {
+      if (isPassthrough(e)) {
+        return false;
+      }
+      // xterm.js sends a bare CR for Shift+Enter. With kitty disambiguation on, send CSI 13;2u;
+      // otherwise ESC CR so legacy TUIs (Claude Code) can still insert a newline.
+      if (e.key === 'Enter' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (e.type === 'keydown') {
+          e.preventDefault();
+          this.term.input(this.kittyFlags() & 1 ? '\x1b[13;2u' : '\x1b\r');
+        }
+        return false;
+      }
+      return true;
+    });
     this.term.onData((data) => {
       if (this.readOnly && !REPORT.test(data)) {
         this.flashReadOnly();
@@ -272,16 +338,25 @@ export class Pane {
       }
     });
     // Middle-click pastes; block the native middle-click (autoscroll / primary-selection paste).
+    // Only paste if the press also started here: middle-click closing a tab/pane elsewhere
+    // can leave this terminal under the cursor for the release.
     for (const type of ['mousedown', 'mouseup'] as const) {
       this.termEl.addEventListener(type, (ev) => {
         if (ev.button === 1) {
           ev.preventDefault();
+          if (type === 'mousedown') {
+            middleDownPane = this;
+          }
         }
       });
     }
     this.termEl.addEventListener('auxclick', (ev) => {
       if (ev.button === 1) {
         ev.preventDefault();
+        if (middleDownPane !== this) {
+          return;
+        }
+        middleDownPane = undefined;
         host.onFocus(this);
         this.requestPaste();
       }
@@ -350,7 +425,7 @@ export class Pane {
     this.term.write(buffer, () => {
       // A fresh process starts below the restored content: full-width gray bar, like Windows Terminal.
       const nl = this.term.buffer.active.cursorX > 0 ? '\r\n' : '';
-      this.term.write(`\x1b[0m${nl}\x1b[48;2;85;87;83;38;2;211;215;207m  [Restored ${new Date().toLocaleString()}]\x1b[K\x1b[0m\r\n`, spawn);
+      this.term.write(`\x1b[0m${nl}\x1b[48;2;85;87;83;38;2;211;215;207m  [Restored ${formatRestoredDate(new Date())}]\x1b[K\x1b[0m\r\n`, spawn);
     });
   }
 
@@ -402,6 +477,10 @@ export class Pane {
     this.term.options.theme = terminalTheme();
     this.si.refreshDecorations();
     this.refreshMarks();
+  }
+
+  private kittyFlags(): number {
+    return this.kittyStack[this.kittyStack.length - 1] ?? 0;
   }
 
   private fitQueued = false;
@@ -478,12 +557,18 @@ export class Pane {
 
   /** Pastes text (filtered), asking for confirmation on multi-line input like VS Code. */
   async paste(raw: string): Promise<void> {
-    const text = filterPaste(raw, config.pasteFilters);
-    if (!text) {
-      return;
-    }
     if (this.readOnly) {
       this.flashReadOnly();
+      return;
+    }
+    if (!raw) {
+      // No text on the clipboard (e.g. an image): forward a raw Ctrl+V like Windows Terminal,
+      // so apps that read the clipboard themselves (Claude Code image paste) can handle it.
+      this.term.input(this.kittyFlags() & 1 ? '\x1b[118;5u' : '\x16');
+      return;
+    }
+    const text = filterPaste(raw, config.pasteFilters);
+    if (!text) {
       return;
     }
     const lines = text.replace(/\r?\n$/, '').split(/\r?\n/).length;
@@ -642,4 +727,11 @@ export class Pane {
     this.term.dispose();
     this.el.remove();
   }
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatRestoredDate(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${MONTHS[d.getMonth()]} ${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }

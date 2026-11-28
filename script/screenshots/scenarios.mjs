@@ -9,20 +9,65 @@ const DEV_TABS = [
   { root: pane(), focused: 0, title: 'logs', icon: 'output', color: 'terminal.ansiYellow' },
 ];
 
-/** Center of the first terminal cell range showing `text` (DOM renderer only). */
+/** `xtermux.*` appearance settings as the host sends them (DEFAULT_STYLE of src/shared/protocol.ts). */
+const style = (extra = {}) => ({
+  padding: { top: 4, right: 0, bottom: 0, left: 6 },
+  splitterSize: 4,
+  paneBorderWidth: 1,
+  paneBorderRadius: 6,
+  tabHeight: 0,
+  tabMaxWidth: 220,
+  tabFontFamily: '',
+  tabFontSize: 0,
+  paneTitleBarHeight: 22,
+  colors: {},
+  customCss: '',
+  ...extra,
+});
+
+/** Colors of the `xtermux.colorCustomizations` example in docs/user-guide/13-appearance.md. */
+export const CUSTOM_COLORS = {
+  'terminal.background': '#2e3440',
+  'terminal.foreground': '#d8dee9',
+  'terminalCursor.foreground': '#d8dee9',
+  'terminal.selectionBackground': '#434c5e',
+  'terminal.ansiRed': '#bf616a',
+  'terminal.ansiGreen': '#a3be8c',
+  'terminal.ansiYellow': '#ebcb8b',
+  'terminal.ansiBlue': '#81a1c1',
+  'terminal.ansiMagenta': '#b48ead',
+  'terminal.ansiCyan': '#88c0d0',
+  'terminal.ansiBrightRed': '#bf616a',
+  'terminal.ansiBrightGreen': '#a3be8c',
+  'terminal.ansiBrightYellow': '#ebcb8b',
+  'terminal.ansiBrightBlue': '#81a1c1',
+  'terminal.ansiBrightCyan': '#8fbcbb',
+  'editorGroupHeader.tabsBackground': '#242933',
+  'tab.activeBackground': '#2e3440',
+  'tab.inactiveBackground': '#242933',
+  'focusBorder': '#88c0d0',
+};
+
+/** Center of the character `offset` of the first occurrence of `text` in a pane (DOM renderer only). */
 async function textPos(page, paneIndex, text, offset = 0) {
   return page.evaluate(
     ([i, t, off]) => {
       const pane = document.querySelectorAll('.pane')[i];
-      const rows = [...pane.querySelectorAll('.xterm-rows > div')];
-      const screen = pane.querySelector('.xterm-screen').getBoundingClientRect();
-      const cols = pane.querySelector('.xterm-rows > div').textContent.length || 80;
-      for (let r = 0; r < rows.length; r++) {
-        const col = rows[r].textContent.indexOf(t);
-        if (col >= 0) {
-          const rr = rows[r].getBoundingClientRect();
-          const cw = rr.width / Math.max(cols, rows[r].textContent.length) || 8;
-          return { x: screen.left + (col + off + 0.5) * (screen.width / cols), y: rr.top + rr.height / 2, cw };
+      for (const row of pane.querySelectorAll('.xterm-rows > div')) {
+        const col = row.textContent.indexOf(t);
+        if (col < 0) continue;
+        // Walk the row's text nodes to the wanted character and measure it.
+        let target = col + off;
+        const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (target < n.length) {
+            const range = document.createRange();
+            range.setStart(n, target);
+            range.setEnd(n, target + 1);
+            const r = range.getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2, cw: r.width };
+          }
+          target -= n.length;
         }
       }
       throw new Error(`text not found: ${t}`);
@@ -35,8 +80,69 @@ export const SCENARIOS = [
   {
     name: 'hero',
     size: { width: 1280, height: 720 },
-    snapshot: win(DEV_TABS),
-    panes: ['build', 'git', 'tests', 'ssh', 'logs'],
+    snapshot: win([...DEV_TABS, { root: pane(), focused: 0, title: 'package', icon: 'package' }]),
+    panes: ['hero', 'git', 'tests', 'ssh', 'logs', 'progress'],
+    run: async (page, h) => {
+      await h.output(4, '\x07');
+      await page.click('.pane >> nth=0');
+    },
+  },
+  {
+    // Animated README hero: commands with decorations, splits, zoom, bell and a progress ring.
+    name: 'demo',
+    gif: true,
+    size: { width: 1200, height: 660 },
+    snapshot: win([
+      { root: pane(), focused: 0, icon: 'code', color: 'terminal.ansiBlue', title: 'xtermux' },
+      DEV_TABS[1],
+      DEV_TABS[2],
+      { root: pane(), focused: 0, title: 'package', icon: 'package' },
+    ]),
+    // Spawn order: the 4 restored tabs, then the panes the splits create.
+    panes: ['empty', 'ssh', 'logs', 'progress', 'git', 'empty'],
+    initialPanes: 4,
+    settle: 0,
+    run: async (page, h) => {
+      const progress = (p) => h.output(3, `\x1b]9;4;1;${p}\x07`);
+      await progress(5);
+      await page.click('.pane >> nth=0');
+      // Park the mouse off the future splitters (hover highlights them).
+      await page.mouse.move(1, 1);
+      await h.frame(900);
+      await h.type('npm run compile');
+      await page.keyboard.press('Enter');
+      await h.finish(0, 'npm run compile', 'buildFail', 2);
+      await progress(20);
+      await h.frame(1600);
+      await h.action('splitRight');
+      await page.waitForTimeout(400);
+      await progress(35);
+      await h.frame(1300);
+      await h.action('splitDown');
+      await page.waitForTimeout(400);
+      await h.frame(500);
+      await h.type('npm test');
+      await page.keyboard.press('Enter');
+      await h.finish(5, 'npm test', 'tests');
+      await progress(55);
+      await h.output(2, '\x07');
+      await h.frame(1600);
+      await h.action('toggleZoom');
+      await page.waitForTimeout(200);
+      await progress(70);
+      await h.frame(1400);
+      await h.action('toggleZoom');
+      await h.action('focusLeft');
+      await page.waitForTimeout(200);
+      await h.frame(500);
+      await h.type('npm run compile');
+      await page.keyboard.press('Enter');
+      await h.finish(0, 'npm run compile', 'buildOk');
+      await progress(90);
+      await h.frame(1200);
+      await progress(100);
+      await h.frame(2500);
+    },
   },
   {
     name: 'tabs',
@@ -88,7 +194,7 @@ export const SCENARIOS = [
     config: { paneTitleBar: 'always' },
     snapshot: win([
       {
-        root: split('row', split('col', pane({ title: 'compile' }), pane({ title: 'tests' }), 0.5), split('col', pane({ title: 'watch' }), pane({ title: 'prod' }), 0.4), 0.5),
+        root: split('row', split('col', pane({ title: 'compile' }), pane({ title: 'tests' }), 0.5), split('col', pane({ title: 'watch' }), pane({ title: 'prod', readOnly: true }), 0.4), 0.5),
         focused: 0,
         icon: 'code',
         title: 'xtermux',
@@ -138,7 +244,7 @@ export const SCENARIOS = [
   },
   {
     name: 'links',
-    size: { width: 1000, height: 400 },
+    size: { width: 1000, height: 280 },
     config: { gpuAcceleration: 'off' },
     snapshot: win([{ root: pane(), focused: 0 }]),
     panes: ['links'],
@@ -170,10 +276,12 @@ export const SCENARIOS = [
       await page.click('.pane >> nth=0');
       await h.action('markMode');
       await page.waitForTimeout(150);
-      for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp');
+      // Block selection of the commit hashes column.
+      for (let i = 0; i < 11; i++) await page.keyboard.press('ArrowUp');
       await page.keyboard.press('Home');
-      for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+ArrowUp');
-      for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+Control+ArrowRight');
+      await page.keyboard.press('b');
+      for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+ArrowDown');
+      for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowRight');
     },
   },
   {
@@ -220,5 +328,65 @@ export const SCENARIOS = [
       await page.keyboard.down('Control');
       await h.action('tabSwitcher');
     },
+  },
+  {
+    // Shift+right-click inside a finished command: copy / select entries for that command.
+    name: 'pane-context-menu',
+    size: { width: 1000, height: 720 },
+    snapshot: win([{ root: pane(), focused: 0 }]),
+    panes: ['git'],
+    run: async (page) => {
+      const p = await textPos(page, 0, 'Restore sessions', 2);
+      await page.keyboard.down('Shift');
+      await page.mouse.click(p.x, p.y, { button: 'right' });
+      await page.keyboard.up('Shift');
+    },
+  },
+  {
+    name: 'selection-highlight',
+    size: { width: 1000, height: 440 },
+    snapshot: win([{ root: pane(), focused: 0, title: 'logs', icon: 'output' }]),
+    panes: ['logs'],
+    run: async (page) => {
+      const p = await textPos(page, 0, 'upstream timeout', 3);
+      await page.mouse.dblclick(p.x, p.y);
+    },
+  },
+  {
+    // OSC 9;4: 64 % bar (top left), indeterminate border (bottom left), error ring on the "migrate" tab.
+    // The focused pane is the right one: its focus border would hide the progress of the others.
+    name: 'progress',
+    size: { width: 1100, height: 420 },
+    snapshot: win([
+      { root: split('row', split('col', pane(), pane()), pane(), 0.55), focused: 2, icon: 'package', title: 'release' },
+      { root: pane(), focused: 0, icon: 'database', title: 'migrate' },
+      { root: pane(), focused: 0, icon: 'output', title: 'logs' },
+    ]),
+    panes: ['progress', 'indeterminate', 'watch', 'deployError', 'logs'],
+  },
+  {
+    // Restored session: saved scrollback, "Restored" bar, then the relaunched shell.
+    name: 'session-restore',
+    size: { width: 1100, height: 400 },
+    before: (page) => page.clock.setFixedTime(new Date('2026-11-27T18:42:00')),
+    snapshot: win([
+      { root: split('row', pane({ buffer: '@build' }), pane({ buffer: '@tests' })), focused: 0, icon: 'code', color: 'terminal.ansiBlue', title: 'xtermux' },
+      { root: pane({ buffer: '@ssh' }), focused: 0, title: 'build-server', icon: 'remote', color: 'terminal.ansiGreen' },
+    ]),
+    panes: ['empty', 'empty', 'ssh'],
+  },
+  {
+    name: 'theme-light',
+    theme: 'light-modern',
+    size: { width: 1200, height: 560 },
+    snapshot: win(DEV_TABS),
+    panes: ['build', 'git', 'tests', 'ssh', 'logs'],
+  },
+  {
+    name: 'color-customizations',
+    size: { width: 1200, height: 560 },
+    config: { style: style({ colors: CUSTOM_COLORS }) },
+    snapshot: win(DEV_TABS),
+    panes: ['build', 'git', 'tests', 'ssh', 'logs'],
   },
 ];

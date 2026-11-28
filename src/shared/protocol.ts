@@ -37,6 +37,8 @@ export interface TerminalConfig {
   altClickMovesCursor: boolean;
   macOptionIsMeta: boolean;
   wordSeparators: string;
+  /** Ctrl+C (with a selection) copies and Ctrl+V pastes, on Linux and Windows. */
+  ctrlCopyPaste: boolean;
   gpuAcceleration: 'auto' | 'on' | 'off';
   enableBell: boolean;
   enableVisualBell: boolean;
@@ -170,6 +172,8 @@ export type FromWebview =
   | { type: 'adopted'; ids: string[] }
   | { type: 'history'; kind: 'command' | 'directory'; value: string }
   | { type: 'notify'; paneId: string; title: string; body: string }
+  /** Window-wide OSC 9;4 progress (state 0 clears it), shown in VS Code's status bar. */
+  | { type: 'progress'; state: number; value: number; label: string }
   | { type: 'saveFile'; reqId: number; name: string; content: string }
   | { type: 'focused' };
 

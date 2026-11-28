@@ -2,13 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link rel="stylesheet" href="/script/screenshots/theme-dark-modern.css">
+<script>
+  // Theme variables as VS Code injects them (scenario `theme`: dark-modern by default).
+  window.__THEME__ = (window.__SHOT__ && window.__SHOT__.theme) || 'dark-modern';
+  document.write('<link rel="stylesheet" href="/script/screenshots/theme-' + window.__THEME__ + '.css">');
+</script>
 <link rel="stylesheet" href="/media/vendor/xterm.css">
 <link rel="stylesheet" href="/media/vendor/codicon.css">
 <link rel="stylesheet" href="/media/webview.css">
 <title>Xtermux</title>
 </head>
 <body class="vscode-dark">
+<script>document.body.className = window.__THEME__.startsWith('light') ? 'vscode-light' : 'vscode-dark';</script>
 <div id="app">
   <div id="tabbar">
     <div id="tabs"></div>

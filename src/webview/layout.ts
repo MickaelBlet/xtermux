@@ -86,6 +86,7 @@ export class Layout implements PaneHost {
   readonly markMode = new MarkMode();
   readonly switcher = new TabSwitcher(this);
   private tabSeq = 0;
+  private lastProgress = '0:0:';
   private dragTab: Tab | null = null;
   private dragPane: Pane | null = null;
   private dropOverlay: HTMLElement | null = null;
@@ -190,28 +191,53 @@ export class Layout implements PaneHost {
   }
 
   onDecorationClick(pane: Pane, cmd: Command, ev: MouseEvent): void {
-    const output = () => pane.si.getOutput(cmd);
     showMenu(
       ev.clientX,
       ev.clientY,
-      [
-        { label: 'Rerun Command', icon: 'debug-rerun', run: () => this.input(pane, `${cmd.command}\r`) },
-        { label: 'Copy Command', icon: 'copy', run: () => post({ type: 'copy', text: cmd.command }) },
-        { label: 'Copy Output', disabled: !cmd.endMarker, run: () => post({ type: 'copy', text: output() }) },
-        {
-          label: 'Copy Command and Output',
-          disabled: !cmd.endMarker,
-          run: () => post({ type: 'copy', text: `${cmd.command}\n${output()}` }),
-        },
-        '-',
-        {
-          label: 'Select Output',
-          disabled: !cmd.endMarker || !cmd.executedMarker,
-          run: () => cmd.executedMarker && cmd.endMarker && pane.term.selectLines(cmd.executedMarker.line, cmd.endMarker.line - 1),
-        },
-      ],
+      [{ label: 'Rerun Command', icon: 'debug-rerun', run: () => this.input(pane, `${cmd.command}\r`) }, ...this.commandEntries(pane, cmd)],
       () => pane.focus(),
     );
+  }
+
+  /** Copy / select entries for a shell-integration command. */
+  private commandEntries(pane: Pane, cmd: Command): MenuEntry[] {
+    const done = !!cmd.endMarker;
+    return [
+      { label: 'Copy Command', icon: 'copy', run: () => this.copyCommand(pane, cmd, 'command') },
+      { label: 'Copy Output', disabled: !done, run: () => this.copyCommand(pane, cmd, 'output') },
+      { label: 'Copy Command and Output', disabled: !done, run: () => this.copyCommand(pane, cmd, 'both') },
+      '-',
+      {
+        label: 'Select Output',
+        disabled: !done || !cmd.executedMarker,
+        run: () => cmd.executedMarker && cmd.endMarker && pane.term.selectLines(cmd.executedMarker.line, cmd.endMarker.line - 1),
+      },
+    ];
+  }
+
+  copyCommand(pane: Pane, cmd: Command | undefined, what: 'command' | 'output' | 'both'): void {
+    if (!cmd) {
+      return;
+    }
+    const output = () => pane.si.getOutput(cmd);
+    const text = what === 'command' ? cmd.command : what === 'output' ? output() : `${cmd.command}\n${output()}`;
+    post({ type: 'copy', text });
+    const start = what === 'output' ? cmd.executedMarker?.line : cmd.promptMarker.line;
+    const end = what === 'command' ? (cmd.executedMarker?.line ?? cmd.promptMarker.line + 1) : cmd.endMarker?.line;
+    if (start !== undefined && end !== undefined && start >= 0) {
+      pane.si.flashLines(start, end);
+    }
+  }
+
+  /** Buffer line under a client Y coordinate (undefined outside the terminal rows). */
+  private bufferLineAt(pane: Pane, clientY: number): number | undefined {
+    const screen = pane.termEl.querySelector('.xterm-screen');
+    if (!screen) {
+      return undefined;
+    }
+    const r = screen.getBoundingClientRect();
+    const row = Math.floor(((clientY - r.top) / r.height) * pane.term.rows);
+    return row >= 0 && row < pane.term.rows ? pane.term.buffer.active.viewportY + row : undefined;
   }
 
   onInput(pane: Pane, data: string): void {
@@ -225,7 +251,16 @@ export class Layout implements PaneHost {
     } else {
       post({ type: 'input', id: pane.id, data });
     }
+    if (this.clearAttention(pane)) {
+      this.renderTabBar();
+    }
+  }
+
+  /** Drops the pane's bell/attention marks; true if it had any. */
+  private clearAttention(pane: Pane): boolean {
+    const had = pane.el.classList.contains('bell-pending') || pane.el.classList.contains('attention');
     pane.el.classList.remove('bell-pending', 'attention');
+    return had;
   }
 
   /** Sends input to a pane as if typed (honors broadcast and read-only). */
@@ -315,6 +350,8 @@ export class Layout implements PaneHost {
     const tab = this.tabOf(pane)!;
     const sel = pane.term.hasSelection();
     const multi = leaves(tab.root).length > 1;
+    const line = this.bufferLineAt(pane, y);
+    const cmdHere = line === undefined ? undefined : pane.si.commandAt(line);
     const entries: MenuEntry[] = [
       { label: 'Copy', icon: 'copy', keybinding: config.platform === 'mac' ? '⌘C' : 'Ctrl+Shift+C', disabled: !sel, run: () => pane.copy() },
       { label: 'Paste', icon: 'clippy', keybinding: config.platform === 'mac' ? '⌘V' : 'Ctrl+Shift+V', run: () => pane.requestPaste() },
@@ -324,6 +361,7 @@ export class Layout implements PaneHost {
       this.item('copyAsSingleLine', 'Copy as Single Line', () => this.copyAs(pane, 'line'), { disabled: !sel }),
       this.item('searchWeb', 'Search the Web', () => this.searchWeb(pane), { icon: 'globe', disabled: !sel }),
       '-',
+      ...(cmdHere ? [...this.commandEntries(pane, cmdHere), '-' as const] : []),
       this.item('find', 'Find', () => this.showFind(), { icon: 'search' }),
       this.item('markMode', 'Mark Mode', () => this.markMode.toggle(pane), { checked: this.markMode.isFor(pane) }),
       this.item('addMark', 'Add Scroll Mark', () => pane.addMark(), { icon: 'bookmark' }),
@@ -552,15 +590,17 @@ export class Layout implements PaneHost {
       tab.zoomed = null;
       this.renderTab(tab);
     }
+    const hadAttention = this.clearAttention(pane);
     if (tab.focused !== pane) {
       tab.focused.el.classList.remove('focused');
       tab.focused = pane;
       pane.el.classList.add('focused');
       this.renderTabBar();
       this.saveState();
+    } else if (hadAttention) {
+      this.renderTabBar();
     }
     tab.mru = [pane, ...tab.mru.filter((p) => p !== pane)];
-    pane.el.classList.remove('bell-pending', 'attention');
     if (focusTerm) {
       pane.focus();
     }
@@ -1426,7 +1466,7 @@ export class Layout implements PaneHost {
   }
 
   renderTabBar(): void {
-    this.$tabs.replaceChildren(
+    const nodes = [
       ...this.tabs.flatMap((tab) => {
         const el = tab.el;
         el.classList.toggle('active', tab === this.active);
@@ -1456,9 +1496,33 @@ export class Layout implements PaneHost {
         return rows.length ? rows : [el];
       }),
       ...(this.tabAdd ? [this.tabAdd] : []),
-    );
+    ];
+    // Re-inserting nodes restarts their CSS animations: only touch the DOM when the order changed.
+    const current = this.$tabs.children;
+    if (current.length !== nodes.length || nodes.some((n, i) => current[i] !== n)) {
+      this.$tabs.replaceChildren(...nodes);
+    }
     this.syncBlink();
+    this.postProgress();
     this.saveState();
+  }
+
+  /** Reports the worst progress across all tabs to the host, only when it changed. */
+  private postProgress(): void {
+    let best: Pane['progress'] = { state: 0, value: 0 };
+    let label = '';
+    for (const tab of this.tabs) {
+      const p = this.tabProgress(tab);
+      if (PROGRESS_RANK[p.state] > PROGRESS_RANK[best.state]) {
+        best = p;
+        label = this.tabTitle(tab);
+      }
+    }
+    const key = `${best.state}:${best.value}:${label}`;
+    if (key !== this.lastProgress) {
+      this.lastProgress = key;
+      post({ type: 'progress', state: best.state, value: best.value, label });
+    }
   }
 
   // ---------------------------------------------------------------- tabs

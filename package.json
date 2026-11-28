@@ -3,7 +3,8 @@
   "displayName": "Xtermux",
   "description": "VS Code-like terminal manager (tabs, splits, shell integration, links, find, session restore) in separate windows.",
   "version": "0.1.0",
-  "publisher": "xtermux",
+  "publisher": "mblet",
+  "icon": "media/icon-white.png",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -502,6 +503,24 @@
         "category": "Xtermux"
       },
       {
+        "command": "xtermux.copyLastCommand",
+        "title": "Copy Last Command",
+        "category": "Xtermux",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "xtermux.copyLastCommandOutput",
+        "title": "Copy Last Command Output",
+        "category": "Xtermux",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "xtermux.copyLastCommandAndOutput",
+        "title": "Copy Last Command and Output",
+        "category": "Xtermux",
+        "icon": "$(copy)"
+      },
+      {
         "command": "xtermux.scrollToTop",
         "title": "Scroll to Top",
         "category": "Xtermux"
@@ -792,6 +811,503 @@
         },
         "xtermux.colorCustomizations": {
           "type": "object",
+          "properties": {
+            "badge.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Badge background."
+            },
+            "badge.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Badge text."
+            },
+            "editor.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Fallback terminal background."
+            },
+            "editor.findMatchHighlightBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Find match highlight."
+            },
+            "editor.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Fallback terminal text."
+            },
+            "editor.inactiveSelectionBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Fallback selection of an unfocused terminal."
+            },
+            "editor.selectionBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Fallback terminal selection."
+            },
+            "editor.selectionHighlightBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Other occurrences of the selection."
+            },
+            "editor.selectionHighlightBorder": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Border of other occurrences of the selection."
+            },
+            "editorGroup.dropBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Drop target overlay when dragging tabs and panes."
+            },
+            "editorGroupHeader.tabsBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Tab bar background."
+            },
+            "editorGroupHeader.tabsBorder": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Tab bar border."
+            },
+            "editorHoverWidget.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Hover / tooltip background."
+            },
+            "editorHoverWidget.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Hover / tooltip border."
+            },
+            "editorHoverWidget.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Hover / tooltip text."
+            },
+            "editorOverviewRuler.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Fallback overview ruler border."
+            },
+            "editorOverviewRuler.findMatchForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Fallback find match marks on the overview ruler."
+            },
+            "editorOverviewRuler.selectionHighlightForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Selection occurrence marks on the overview ruler."
+            },
+            "editorWarning.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Tab and pane attention highlight (bell)."
+            },
+            "editorWidget.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Widget background (find widget...)."
+            },
+            "editorWidget.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Widget border."
+            },
+            "editorWidget.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Widget text."
+            },
+            "focusBorder": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Focused pane border and focus outlines."
+            },
+            "foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Default UI text."
+            },
+            "icon.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Icons."
+            },
+            "input.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Input box background."
+            },
+            "input.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Input box border."
+            },
+            "input.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Input box text."
+            },
+            "inputOption.activeBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Active input option (case, regex...) background."
+            },
+            "inputOption.activeBorder": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Active input option border."
+            },
+            "inputOption.activeForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Active input option icon."
+            },
+            "inputValidation.errorBorder": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Find input border when nothing matches."
+            },
+            "list.activeSelectionBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Selected list item background."
+            },
+            "list.activeSelectionForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Selected list item text."
+            },
+            "list.hoverBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Hovered list item / fallback hovered tab."
+            },
+            "list.inactiveSelectionBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Selected list item background (unfocused)."
+            },
+            "menu.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Context menu background."
+            },
+            "menu.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Context menu border."
+            },
+            "menu.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Context menu text."
+            },
+            "menu.selectionBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Highlighted menu item background."
+            },
+            "menu.selectionForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Highlighted menu item text."
+            },
+            "menu.separatorBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Menu separators."
+            },
+            "panel.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Fallback terminal background."
+            },
+            "panel.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Borders between UI parts."
+            },
+            "progressBar.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Progress bars and tab progress rings."
+            },
+            "quickInput.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Quick pick background."
+            },
+            "quickInput.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Quick pick text."
+            },
+            "quickInputList.focusBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Focused quick pick item background."
+            },
+            "quickInputList.focusForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Focused quick pick item text."
+            },
+            "sash.hoverBorder": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Hovered splitter / sidebar resize handle."
+            },
+            "scrollbar.shadow": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Scrollbar shadow."
+            },
+            "scrollbarSlider.activeBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Scrollbar slider when dragged."
+            },
+            "scrollbarSlider.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Scrollbar slider."
+            },
+            "scrollbarSlider.hoverBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Hovered scrollbar slider."
+            },
+            "sideBar.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Vertical tab sidebar background."
+            },
+            "sideBar.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Vertical tab sidebar border."
+            },
+            "sideBar.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Vertical tab sidebar text."
+            },
+            "tab.activeBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Active tab background."
+            },
+            "tab.activeBorderTop": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Active tab accent line."
+            },
+            "tab.activeForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Active tab text."
+            },
+            "tab.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Border between tabs."
+            },
+            "tab.hoverBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Hovered tab background."
+            },
+            "tab.inactiveBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Inactive tab background."
+            },
+            "tab.inactiveForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Inactive tab text."
+            },
+            "terminal.ansiBlack": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI black."
+            },
+            "terminal.ansiBlue": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI blue."
+            },
+            "terminal.ansiBrightBlack": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI bright black."
+            },
+            "terminal.ansiBrightBlue": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI bright blue."
+            },
+            "terminal.ansiBrightCyan": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI bright cyan."
+            },
+            "terminal.ansiBrightGreen": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI bright green."
+            },
+            "terminal.ansiBrightMagenta": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI bright magenta."
+            },
+            "terminal.ansiBrightRed": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI bright red."
+            },
+            "terminal.ansiBrightWhite": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI bright white."
+            },
+            "terminal.ansiBrightYellow": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI bright yellow."
+            },
+            "terminal.ansiCyan": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI cyan."
+            },
+            "terminal.ansiGreen": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI green."
+            },
+            "terminal.ansiMagenta": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI magenta."
+            },
+            "terminal.ansiRed": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI red."
+            },
+            "terminal.ansiWhite": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI white."
+            },
+            "terminal.ansiYellow": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "ANSI yellow."
+            },
+            "terminal.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Terminal background."
+            },
+            "terminal.findMatchBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Current find match."
+            },
+            "terminal.findMatchBorder": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Current find match border."
+            },
+            "terminal.findMatchHighlightBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Other find matches."
+            },
+            "terminal.findMatchHighlightBorder": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Other find matches border."
+            },
+            "terminal.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Terminal text."
+            },
+            "terminal.inactiveSelectionBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Selection of an unfocused terminal."
+            },
+            "terminal.selectionBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Terminal selection."
+            },
+            "terminal.selectionForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Terminal selected text."
+            },
+            "terminalCommandDecoration.defaultBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Command decoration (running / no exit code)."
+            },
+            "terminalCommandDecoration.errorBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Command decoration (failed)."
+            },
+            "terminalCommandDecoration.successBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Command decoration (succeeded)."
+            },
+            "terminalCursor.background": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Text under a block cursor."
+            },
+            "terminalCursor.foreground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Terminal cursor."
+            },
+            "terminalOverviewRuler.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Overview ruler border."
+            },
+            "terminalOverviewRuler.findMatchForeground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Find match marks on the overview ruler."
+            },
+            "toolbar.hoverBackground": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Hovered toolbar button."
+            },
+            "widget.border": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Widget border."
+            },
+            "widget.shadow": {
+              "type": "string",
+              "format": "color-hex",
+              "description": "Widget and menu shadow."
+            }
+          },
           "additionalProperties": {
             "type": "string",
             "format": "color-hex"
@@ -864,10 +1380,20 @@
           "uniqueItems": true,
           "description": "Filters applied to pasted text."
         },
+        "xtermux.wordSeparators": {
+          "type": "string",
+          "default": "",
+          "description": "Characters that end a word on double-click and in mark mode. Empty: terminal.integrated.wordSeparators."
+        },
+        "xtermux.ctrlCopyPaste": {
+          "type": "boolean",
+          "default": true,
+          "description": "On Linux and Windows, Ctrl+C copies when text is selected (otherwise sends SIGINT) and Ctrl+V pastes."
+        },
         "xtermux.highlightSelection": {
           "type": "boolean",
           "default": true,
-          "description": "Highlight every other occurrence of a single-line selection."
+          "description": "Highlight every other occurrence of a single-line selection and mark them on the overview ruler."
         },
         "xtermux.searchWebUrl": {
           "type": "string",
@@ -926,6 +1452,7 @@
                   "markMode",
                   "searchWeb",
                   "find",
+                  "copyLastCommandOutput",
                   "addMark",
                   "clearMarks",
                   "runRecentCommand",
@@ -981,6 +1508,7 @@
                   "Toggle Mark Mode (Keyboard Selection)",
                   "Search the Web for Selection",
                   "Find",
+                  "Copy Last Command Output",
                   "Add Scroll Mark",
                   "Clear Scroll Marks",
                   "Run Recent Command...",
@@ -1884,6 +2412,9 @@
                       "scrollToNextCommand",
                       "selectToPreviousCommand",
                       "selectToNextCommand",
+                      "copyLastCommand",
+                      "copyLastCommandOutput",
+                      "copyLastCommandAndOutput",
                       "scrollToTop",
                       "scrollToBottom",
                       "scrollLineUp",
@@ -1983,6 +2514,9 @@
                       "Scroll to Next Command",
                       "Select to Previous Command",
                       "Select to Next Command",
+                      "Copy Last Command",
+                      "Copy Last Command Output",
+                      "Copy Last Command and Output",
                       "Scroll to Top",
                       "Scroll to Bottom",
                       "Scroll Up (Line)",
@@ -2099,6 +2633,9 @@
                             "scrollToNextCommand",
                             "selectToPreviousCommand",
                             "selectToNextCommand",
+                            "copyLastCommand",
+                            "copyLastCommandOutput",
+                            "copyLastCommandAndOutput",
                             "scrollToTop",
                             "scrollToBottom",
                             "scrollLineUp",
@@ -2198,6 +2735,9 @@
                             "Scroll to Next Command",
                             "Select to Previous Command",
                             "Select to Next Command",
+                            "Copy Last Command",
+                            "Copy Last Command Output",
+                            "Copy Last Command and Output",
                             "Scroll to Top",
                             "Scroll to Bottom",
                             "Scroll Up (Line)",
@@ -2327,6 +2867,9 @@
                                 "scrollToNextCommand",
                                 "selectToPreviousCommand",
                                 "selectToNextCommand",
+                                "copyLastCommand",
+                                "copyLastCommandOutput",
+                                "copyLastCommandAndOutput",
                                 "scrollToTop",
                                 "scrollToBottom",
                                 "scrollLineUp",
@@ -2426,6 +2969,9 @@
                                 "Scroll to Next Command",
                                 "Select to Previous Command",
                                 "Select to Next Command",
+                                "Copy Last Command",
+                                "Copy Last Command Output",
+                                "Copy Last Command and Output",
                                 "Scroll to Top",
                                 "Scroll to Bottom",
                                 "Scroll Up (Line)",

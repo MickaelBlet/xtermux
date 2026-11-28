@@ -149,7 +149,12 @@ export class ShellIntegration implements IDisposable {
       return;
     }
     // bash may report C twice for one prompt (internal command, then the user's): latest wins.
-    this.current.executedMarker?.dispose();
+    // zsh may repeat E/C after the output, right before D: keep the first marker once output moved the cursor.
+    const prev = this.current.executedMarker;
+    if (prev && !prev.isDisposed && this.cursorLine() > prev.line) {
+      return;
+    }
+    prev?.dispose();
     this.current.executedMarker = this.term.registerMarker(0);
     if (!this.current.command && this.current.commandStartMarker) {
       // No E sequence: read the command from the buffer.
@@ -244,6 +249,34 @@ export class ShellIntegration implements IDisposable {
     for (const c of this.commands) {
       this.decorate(c);
     }
+  }
+
+  /** Most recent finished command. */
+  lastCommand(): Command | undefined {
+    return this.commands[this.commands.length - 1];
+  }
+
+  /** Finished command whose prompt-to-end block contains the buffer line. */
+  commandAt(line: number): Command | undefined {
+    return this.commands.find((c) => c.endMarker && c.promptMarker.line <= line && line < c.endMarker.line);
+  }
+
+  /** Briefly highlights buffer lines [from, to) (copy feedback). */
+  flashLines(from: number, to: number): void {
+    const m = this.term.registerMarker(from - this.cursorLine());
+    if (!m) {
+      return;
+    }
+    const deco = this.term.registerDecoration({ marker: m, width: this.term.cols, height: Math.max(1, to - from), layer: 'top' });
+    if (!deco) {
+      m.dispose();
+      return;
+    }
+    deco.onRender((el) => el.classList.add('copy-flash'));
+    setTimeout(() => {
+      deco.dispose();
+      m.dispose();
+    }, 600);
   }
 
   /** Command output as plain text (wrapped lines joined). */
