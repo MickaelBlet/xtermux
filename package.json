@@ -13,7 +13,7 @@
   "bugs": {
     "url": "https://github.com/MickaelBlet/xtermux/issues"
   },
-  "homepage": "https://github.com/MickaelBlet/xtermux#readme",
+  "homepage": "https://github.com/MickaelBlet/xtermux/blob/main/README.md",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -3307,6 +3307,8 @@
     "watch": "npm run vendor && (tsc -watch -p . & node script/build-webview.js --watch)",
     "test": "npm run compile && node --test out/test/*.test.js",
     "package": "vsce package",
+    "deliver": "vsce package --githubBranch main",
+    "deliver:install": "npm run deliver && code --install-extension xtermux-$npm_package_version.vsix",
     "vscode:prepublish": "npm run compile",
     "gen": "tsc -p . && node script/gen-contributes.js && node script/gen-docs.js",
     "screenshots": "npm run compile && node script/screenshots/shoot.mjs"

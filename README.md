@@ -1,8 +1,5 @@
 # Xtermux
 
-[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/mblet.xtermux?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=mblet.xtermux)
-[![Installs](https://img.shields.io/visual-studio-marketplace/i/mblet.xtermux)](https://marketplace.visualstudio.com/items?itemName=mblet.xtermux)
-
 VS Code-like terminal manager in separate windows: tabs (horizontal or vertical), split panes, shell integration, links, find, mark mode and session restore — rendered with xterm.js. Shells are spawned with the `node-pty` bundled with VS Code (no native module shipped) and VS Code's own shell integration scripts are injected (bash, zsh, fish, pwsh). Requires VS Code ≥ 1.85.
 
 ![Xtermux: commands with decorations, splitting panes, zooming a pane, a bell mark and a progress ring in the tab bar](docs/images/demo.gif)

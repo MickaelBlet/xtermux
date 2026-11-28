@@ -9,6 +9,5 @@ if [[ ! -d node_modules ]]; then
 fi
 
 rm -rf out
-npm run compile
-# README images stay relative (no repository URL): only docs/images/hero.png is packaged.
-npx vsce package --allow-missing-repository --skip-license --no-rewrite-relative-links "$@"
+# vscode:prepublish compiles; README links are rewritten to GitHub (main).
+npm run deliver -- "$@"
